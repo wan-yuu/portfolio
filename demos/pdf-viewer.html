@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Original Fixed-Layout PDF — Sample Viewer</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      color: #f1f3f4;
+      background: #525659;
+    }
+    button, a { font: inherit; }
+    :focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
+
+    .pdf-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    .pdf-toolbar {
+      background: #323639;
+      border-bottom: 1px solid #202124;
+      padding: 7px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      flex-shrink: 0;
+    }
+    .pdf-file {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .pdf-badge {
+      background: #c5221f;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      letter-spacing: 0.04em;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .pdf-name {
+      font-weight: 600;
+      font-size: 12px;
+      color: #f1f3f4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pdf-page-ind {
+      font-size: 11px;
+      color: #bdc1c6;
+      white-space: nowrap;
+      border-left: 1px solid #5f6368;
+      padding-left: 8px;
+    }
+    .pdf-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+    .pdf-btn {
+      background: #3c4043;
+      color: #f1f3f4;
+      border: 1px solid #5f6368;
+      border-radius: 3px;
+      padding: 3px 8px;
+      min-height: 26px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .pdf-btn:hover { background: #4a4f53; }
+    .pdf-btn.is-active {
+      background: #8ab4f8;
+      border-color: #8ab4f8;
+      color: #202124;
+    }
+    .pdf-zoom-readout {
+      min-width: 44px;
+      text-align: center;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 11.5px;
+      color: #f1f3f4;
+    }
+    .pdf-sep {
+      width: 1px;
+      height: 18px;
+      background: #5f6368;
+      margin: 0 3px;
+    }
+
+    .pdf-canvas {
+      flex: 1;
+      overflow: auto;
+      padding: 18px 14px 28px;
+      text-align: center;
+    }
+    .pdf-page-frame {
+      display: inline-block;
+      background: #ffffff;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      line-height: 0;
+      text-align: left;
+    }
+    .pdf-page-frame.is-fit {
+      display: block;
+      max-width: 816px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .pdf-page-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .pdf-caption-note {
+      background: #282b2e;
+      border-top: 1px solid #202124;
+      color: #d2d6dc;
+      padding: 5px 12px;
+      font-size: 11px;
+      flex-shrink: 0;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="pdf-shell">
+    <div class="pdf-toolbar" role="toolbar" aria-label="PDF viewer controls">
+      <div class="pdf-file">
+        <span class="pdf-badge" aria-hidden="true">PDF</span>
+        <span class="pdf-name">sample-study-guide-original.pdf</span>
+        <span class="pdf-page-ind">Page 1 / 1</span>
+      </div>
+      <div class="pdf-controls">
+        <button type="button" class="pdf-btn" id="zoom-out" aria-label="Zoom out">−</button>
+        <span class="pdf-zoom-readout" id="zoom-readout" aria-live="polite">Fit</span>
+        <button type="button" class="pdf-btn" id="zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" class="pdf-btn is-active" id="fit-width">Fit width</button>
+        <button type="button" class="pdf-btn" id="actual-size">100%</button>
+        <span class="pdf-sep" aria-hidden="true"></span>
+        <a class="pdf-btn" href="../assets/sample-study-guide-original.pdf" target="_blank" rel="noopener">Open / Download PDF ↗</a>
+      </div>
+    </div>
+
+    <div class="pdf-canvas" id="pdf-canvas">
+      <div class="pdf-page-frame is-fit" id="page-frame">
+        <img
+          src="../assets/sample-study-guide-page1.png"
+          width="816"
+          height="1056"
+          alt="Fixed-layout Letter-size single-column print PDF page for Specific Heat and Thermal Equilibrium showing full-width fixed lines, a 4-column table, and static diagrams."
+        >
+      </div>
+    </div>
+
+    <div class="pdf-caption-note">
+      Fixed-layout Letter PDF (single-column print). Try switching to <strong>Phone (375px)</strong> above or clicking <strong>100%</strong> to see how a fixed page shrinks to tiny print or forces horizontal panning on every line.
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var BASE_WIDTH = 816;
+      var frame = document.getElementById("page-frame");
+      var readout = document.getElementById("zoom-readout");
+      var btnFit = document.getElementById("fit-width");
+      var btnActual = document.getElementById("actual-size");
+      var mode = "fit";
+      var scale = 1;
+
+      function apply() {
+        btnFit.classList.toggle("is-active", mode === "fit");
+        btnActual.classList.toggle("is-active", mode === "zoom" && Math.abs(scale - 1) < 0.01);
+        if (mode === "fit") {
+          frame.classList.add("is-fit");
+          frame.style.width = "";
+          readout.textContent = "Fit";
+        } else {
+          frame.classList.remove("is-fit");
+          frame.style.width = Math.round(BASE_WIDTH * scale) + "px";
+          readout.textContent = Math.round(scale * 100) + "%";
+        }
+      }
+
+      document.getElementById("zoom-in").addEventListener("click", function () {
+        if (mode === "fit") {
+          var currentW = frame.getBoundingClientRect().width || BASE_WIDTH;
+          scale = Math.max(0.5, currentW / BASE_WIDTH);
+          mode = "zoom";
+        }
+        scale = Math.min(2.5, Math.round((scale + 0.2) * 100) / 100);
+        apply();
+      });
+
+      document.getElementById("zoom-out").addEventListener("click", function () {
+        if (mode === "fit") {
+          var currentW = frame.getBoundingClientRect().width || BASE_WIDTH;
+          scale = Math.max(0.5, currentW / BASE_WIDTH);
+          mode = "zoom";
+        }
+        scale = Math.max(0.4, Math.round((scale - 0.2) * 100) / 100);
+        apply();
+      });
+
+      btnFit.addEventListener("click", function () {
+        mode = "fit";
+        apply();
+      });
+
+      btnActual.addEventListener("click", function () {
+        mode = "zoom";
+        scale = 1;
+        apply();
+      });
+
+      apply();
+    })();
+  </script>
+</body>
+</html>

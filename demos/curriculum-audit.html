@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curriculum Competency Audit</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --brand: #185c37;
+      --brand-dark: #114428;
+      --brand-soft: #eaf5ee;
+      --border: #c5cdd4;
+      --ink: #1d2428;
+      --muted: #526068;
+      --bad: #a50e0e;
+      --bad-bg: #fce8e6;
+      --warn: #8a4b00;
+      --warn-bg: #fef7e0;
+      --ok: #137333;
+      --ok-bg: #e6f4ea;
+      --font-ui: "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "Consolas", "Courier New", monospace;
+    }
+    html, body { margin: 0; min-height: 100%; font-family: var(--font-ui); font-size: 13px; color: var(--ink); background: #f4f6f8; }
+    button, input { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid #0b57d0; outline-offset: 1px; }
+
+    .shell { display: flex; flex-direction: column; min-height: 100vh; }
+
+    .header {
+      background: #fff; border-bottom: 2px solid var(--brand);
+      padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .header h1 { margin: 0; font-size: 15.5px; font-weight: 700; color: var(--brand-dark); line-height: 1.2; }
+    .header-sub { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
+
+    .action-bar {
+      background: #eef3f0; border-bottom: 1px solid var(--border);
+      padding: 8px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .btn {
+      padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+      background: #fff; color: var(--ink); border: 1px solid #a9b5be; border-radius: 3px;
+    }
+    .btn:hover:not(:disabled) { background: #f1f4f6; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--brand); border-color: var(--brand-dark); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--brand-dark); }
+    .btn.is-active { background: var(--brand); border-color: var(--brand-dark); color: #fff; }
+    .filter-group { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .bar-sep { width: 1px; height: 20px; background: #bac4cc; margin: 0 2px; }
+    .bar-label { font-size: 11px; font-weight: 700; color: #3d4850; }
+
+    .run-log {
+      padding: 7px 14px; font-size: 12px; background: #fff; border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 3px;
+      line-height: 1.4;
+    }
+    .run-log.is-flashed { background: var(--ok-bg); color: #0d4a22; border-bottom-color: #9dd4af; }
+
+    .tab-row {
+      display: flex; flex-wrap: wrap; gap: 2px;
+      padding: 8px 14px 0; background: #f4f6f8; border-bottom: 1px solid var(--border);
+    }
+    .view-tab {
+      padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+      background: #e5eaee; color: #404b54; border: 1px solid var(--border); border-bottom: none;
+    }
+    .view-tab.is-active { background: #fff; color: var(--brand-dark); position: relative; top: 1px; padding-bottom: 8px; border-top: 3px solid var(--brand); }
+
+    .table-wrap { flex: 1; overflow: auto; background: #fff; }
+    table.audit-table { width: 100%; border-collapse: collapse; min-width: 980px; font-size: 12px; }
+    table.audit-table th, table.audit-table td {
+      border: 1px solid #d5dce2; padding: 7px 8px; text-align: left; vertical-align: top;
+    }
+    table.audit-table thead th {
+      background: var(--brand-soft); color: var(--brand-dark); font-size: 11.5px; font-weight: 700;
+      position: sticky; top: 0; z-index: 5;
+    }
+    table.audit-table tbody tr:nth-child(even) { background: #fafbfc; }
+    .lesson-code { font-family: var(--font-mono); font-weight: 700; font-size: 12px; color: #102a43; }
+    .term-cell { font-size: 11.5px; white-space: nowrap; }
+    .term-mismatch { color: var(--bad); font-weight: 700; }
+
+    .flag-list { display: flex; flex-direction: column; gap: 3px; }
+    .flag-tag {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 6px;
+      border: 1px solid transparent; border-radius: 2px; line-height: 1.25;
+    }
+    .flag-ok { background: var(--ok-bg); color: var(--ok); border-color: #b7e1c4; }
+    .flag-warn { background: var(--warn-bg); color: var(--warn); border-color: #f4d37e; }
+    .flag-bad { background: var(--bad-bg); color: var(--bad); border-color: #f5c2c0; }
+
+    .comp-input {
+      width: 100%; min-width: 185px; padding: 5px 6px; font-size: 11.5px; line-height: 1.35;
+      border: 1px solid #b5c0c9; border-radius: 2px; background: #fff;
+    }
+    .comp-input:focus { outline: 2px solid #0b57d0; outline-offset: -1px; border-color: #0b57d0; }
+    .off-head { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .off-head strong { color: #1d2428; }
+    .diff-box { margin-top: 3px; font-size: 11.5px; line-height: 1.45; background: #f8fafb; border: 1px solid #e2e8ee; padding: 4px 6px; }
+    del.diff-del { background: #fce8e6; color: #8c1d18; text-decoration: line-through; padding: 0 2px; }
+    ins.diff-ins { background: #e6f4ea; color: #0d5226; text-decoration: none; padding: 0 2px; }
+
+    .footnote {
+      padding: 7px 14px; font-size: 11.5px; color: var(--muted);
+      background: #f4f6f8; border-top: 1px solid var(--border);
+    }
+    [hidden] { display: none !important; }
+  </style>
+<style id="site-look">
+:root{--font-ui:Verdana,"DejaVu Sans",Tahoma,sans-serif;--border:#C4C0B6;--ink:#000;--muted:#444;--brand:#000080;--brand-dark:#000080;--brand-soft:#ECE9E2;--canvas:#ECE9E2}
+html,body{background:#ECE9E2;font-size:12px}.header,.top-bar{display:none!important}
+.action-bar,.control-bar{background:#ECE9E2}.btn,.btn-apply{border-radius:0;border:1px solid #000;font-weight:normal;background:#fff}.btn:hover:not(:disabled){background:#FFFFCC}
+.btn-primary,.btn.is-active,.btn-apply{background:#000080!important;border-color:#000080!important;color:#fff!important;font-weight:bold}
+.view-tab{font-weight:normal;background:#D9D5CA;border-color:#808080}.view-tab.is-active{font-weight:bold;border-top:1px solid #808080}.tab-row,.footnote{background:#ECE9E2}
+.flag-tag,.comp-input,.flag-index button{border-radius:0}
+.lesson-sheet,.inspector{box-shadow:none;border-color:#808080}.lesson-kicker{display:none}.lesson-title{font:bold 21px/1.25 Georgia,Gelasio,"DejaVu Serif",serif;color:#000080;border-bottom:1px solid #808080}
+.doc-sec-title,.d-part{text-transform:none;letter-spacing:0;color:#000}.doc-sec-title{font-size:14px}.inspector h2{color:#000080;font:bold 16px/1.25 Georgia,Gelasio,"DejaVu Serif",serif}
+.detail-box,.detail-box.part-general,.detail-box.part-instructional,.detail-box.part-assessment,.after-summary{border-left-width:1px;background:#fff}.hl.is-selected{outline-color:#000}
+</style>
+</head>
+<body>
+  <div class="shell">
+    <header class="header">
+      <div>
+        <h1>Curriculum Competency Audit</h1>
+        <p class="header-sub">Checks stated competencies in Study Guides and Teacher's Guides against official curriculum wording and term/order sequence.</p>
+      </div>
+    </header>
+
+    <div class="action-bar">
+      <button type="button" class="btn btn-primary" id="run-audit-btn">Run Audit Check</button>
+      <span class="bar-sep" aria-hidden="true"></span>
+      <span class="bar-label">Filter:</span>
+      <div class="filter-group" id="audit-filters" role="group" aria-label="Filter audit flags"></div>
+      <button type="button" class="btn" id="audit-reset" style="margin-left:auto;">Start over</button>
+    </div>
+
+    <div class="run-log" id="run-log" aria-live="polite">
+      <span id="audit-summary"></span>
+      <span id="run-status" style="font-family:var(--font-mono);font-size:11px;color:#526068;"></span>
+    </div>
+
+    <div class="tab-row" role="tablist" aria-label="Audit workbook views">
+      <button type="button" class="view-tab is-active" data-tab="review" role="tab" aria-selected="true">Audit Review Sheet (12 lessons)</button>
+      <button type="button" class="view-tab" data-tab="official" role="tab" aria-selected="false">Official Curriculum &amp; Budget of Work (12 competencies)</button>
+    </div>
+
+    <!-- Tab 1: Review Sheet -->
+    <div id="panel-review" class="table-wrap">
+      <table class="audit-table">
+        <thead>
+          <tr>
+            <th scope="col">Lesson</th>
+            <th scope="col">Term &amp; Order<br><span style="font-weight:400;">(Actual vs. Budget of Work)</span></th>
+            <th scope="col">Audit Flag(s)</th>
+            <th scope="col">Study Guide<br>Stated Competency (editable)</th>
+            <th scope="col">Teacher's Guide<br>Stated Competency (editable)</th>
+            <th scope="col">Official Competency &amp; Word Diff<br><span style="font-weight:400;">(Study Guide vs. Official)</span></th>
+          </tr>
+        </thead>
+        <tbody id="audit-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Tab 2: Official Curriculum & Budget of Work -->
+    <div id="panel-official" class="table-wrap" hidden>
+      <table class="audit-table" style="min-width:640px;">
+        <thead>
+          <tr>
+            <th scope="col">Official Code</th>
+            <th scope="col">Budget of Work Term</th>
+            <th scope="col">Official Order</th>
+            <th scope="col">Official Competency Wording</th>
+          </tr>
+        </thead>
+        <tbody id="official-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="footnote">
+      Tip: Edit either the <strong>Study Guide</strong> or <strong>Teacher's Guide</strong> box on any row (for example, fix <code>SCI-103</code> or align <code>SCI-105</code>) and watch the flags, word diff, and counts recalculate live.
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var OFFICIAL = [
+        { order: 1, term: "Term 1", code: "C-01", text: "Describe the motion of an object using distance, displacement, and speed." },
+        { order: 2, term: "Term 1", code: "C-02", text: "Differentiate speed and velocity using everyday examples." },
+        { order: 3, term: "Term 1", code: "C-03", text: "Calculate the acceleration of a moving object from time and velocity data." },
+        { order: 4, term: "Term 1", code: "C-04", text: "Interpret distance-time graphs for constant and changing motion." },
+        { order: 5, term: "Term 1", code: "C-05", text: "Explain how balanced and unbalanced forces affect the state of motion." },
+        { order: 6, term: "Term 1", code: "C-06", text: "Apply Newton's second law to solve one-dimensional force problems." },
+        { order: 7, term: "Term 1", code: "C-07", text: "Identify action-reaction force pairs acting on interacting objects." },
+        { order: 8, term: "Term 1", code: "C-08", text: "Relate work done on an object to force and displacement." },
+        { order: 9, term: "Term 2", code: "C-09", text: "Compare kinetic energy and gravitational potential energy in simple systems." },
+        { order: 10, term: "Term 2", code: "C-10", text: "Calculate the heat absorbed or released by a substance using specific heat." },
+        { order: 11, term: "Term 2", code: "C-11", text: "Describe energy transfer by conduction, convection, and radiation." },
+        { order: 12, term: "Term 2", code: "C-12", text: "Explain how thermal equilibrium is reached between two objects." }
+      ];
+
+      var DEFAULT_LESSONS = [
+        { code: "SCI-101", actualTerm: "Term 1", actualOrder: 1, officialIdx: 0, studyStated: "Describe the motion of an object using distance, displacement, and speed.", teacherStated: "Describe the motion of an object using distance, displacement, and speed." },
+        { code: "SCI-102", actualTerm: "Term 1", actualOrder: 2, officialIdx: 1, studyStated: "Differentiate speed and velocity using everyday examples.", teacherStated: "Differentiate speed and velocity using everyday examples." },
+        { code: "SCI-103", actualTerm: "Term 1", actualOrder: 3, officialIdx: 2, studyStated: "Compute the acceleration of a moving object from time data.", teacherStated: "Compute the acceleration of a moving object from time data." },
+        { code: "SCI-104", actualTerm: "Term 1", actualOrder: 4, officialIdx: 3, studyStated: "Interpret distance-time graphs for constant and changing motion.", teacherStated: "Interpret distance-time graphs for constant and changing motion." },
+        { code: "SCI-105", actualTerm: "Term 1", actualOrder: 5, officialIdx: 4, studyStated: "Explain how balanced and unbalanced forces affect the state of motion.", teacherStated: "Explain how balanced forces affect objects at rest." },
+        { code: "SCI-106", actualTerm: "Term 1", actualOrder: 6, officialIdx: 5, studyStated: "Apply Newton's second law to solve one-dimensional force problems.", teacherStated: "Apply Newton's second law to solve one-dimensional force problems." },
+        { code: "SCI-107", actualTerm: "Term 1", actualOrder: 7, officialIdx: 6, studyStated: "Identify action-reaction force pairs acting on interacting objects.", teacherStated: "Identify action-reaction force pairs acting on interacting objects." },
+        { code: "SCI-108", actualTerm: "Term 2", actualOrder: 8, officialIdx: 7, studyStated: "Relate work done on an object to force and displacement.", teacherStated: "Relate work done on an object to force and displacement." },
+        { code: "SCI-109", actualTerm: "Term 2", actualOrder: 9, officialIdx: 9, studyStated: "Calculate the heat absorbed or released by a substance using specific heat.", teacherStated: "Calculate the heat absorbed or released by a substance using specific heat." },
+        { code: "SCI-110", actualTerm: "Term 2", actualOrder: 10, officialIdx: 8, studyStated: "Compare kinetic energy and gravitational potential energy in simple systems.", teacherStated: "Compare kinetic energy and gravitational potential energy in simple systems." },
+        { code: "SCI-111", actualTerm: "Term 2", actualOrder: 11, officialIdx: 10, mergedWith: "C-12", studyStated: "Describe energy transfer by conduction, convection, and radiation. Explain how thermal equilibrium is reached.", teacherStated: "Describe energy transfer by conduction, convection, and radiation. Explain how thermal equilibrium is reached." },
+        { code: "SCI-112", actualTerm: "Term 2", actualOrder: 12, officialIdx: 11, studyStated: "", teacherStated: "" }
+      ];
+
+      var FILTERS = [
+        { key: "all", label: "All" },
+        { key: "exact", label: "Exact match" },
+        { key: "wording", label: "Wording differs / merged" },
+        { key: "sequence", label: "Out of order / wrong term" },
+        { key: "mismatch", label: "Study vs. Teacher mismatch" },
+        { key: "uncovered", label: "Uncovered" }
+      ];
+
+      var lessons = JSON.parse(JSON.stringify(DEFAULT_LESSONS));
+      var activeFilter = "all";
+      var activeTab = "review";
+
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      /* Word-level LCS diff */
+      function wordDiffHtml(officialText, statedText) {
+        var a = officialText.trim().split(/\s+/).filter(Boolean);
+        var b = statedText.trim().split(/\s+/).filter(Boolean);
+        if (!b.length) return '<del class="diff-del">' + esc(officialText) + "</del>";
+        var m = a.length, n = b.length, dp = [];
+        for (var i = 0; i <= m; i++) dp[i] = new Array(n + 1).fill(0);
+        for (i = m - 1; i >= 0; i--) {
+          for (var j = n - 1; j >= 0; j--) {
+            dp[i][j] = (a[i] === b[j]) ? 1 + dp[i + 1][j + 1] : Math.max(dp[i + 1][j], dp[i][j + 1]);
+          }
+        }
+        var out = [];
+        i = 0; j = 0;
+        while (i < m && j < n) {
+          if (a[i] === b[j]) { out.push(esc(a[i])); i++; j++; }
+          else if (dp[i + 1][j] >= dp[i][j + 1]) { out.push('<del class="diff-del">' + esc(a[i++]) + "</del>"); }
+          else { out.push('<ins class="diff-ins">' + esc(b[j++]) + "</ins>"); }
+        }
+        while (i < m) out.push('<del class="diff-del">' + esc(a[i++]) + "</del>");
+        while (j < n) out.push('<ins class="diff-ins">' + esc(b[j++]) + "</ins>");
+        return out.join(" ");
+      }
+
+      function classify(row) {
+        var off = OFFICIAL[row.officialIdx];
+        var study = row.studyStated.trim();
+        var teacher = row.teacherStated.trim();
+        var tags = [];
+        var cats = [];
+
+        if (!study && !teacher) {
+          return {
+            cats: ["uncovered"],
+            tags: [{ text: "Uncovered", cls: "flag-bad" }]
+          };
+        }
+
+        if (study !== off.text.trim()) {
+          cats.push("wording");
+          var nextOff = OFFICIAL[row.officialIdx + 1];
+          var looksMerged = nextOff && study.toLowerCase().indexOf("thermal equilibrium") >= 0 && off.code === "C-11";
+          tags.push({ text: looksMerged ? "Merged competencies" : "Wording differs", cls: "flag-warn" });
+        }
+
+        if (row.actualTerm !== off.term) {
+          if (cats.indexOf("sequence") === -1) cats.push("sequence");
+          tags.push({ text: "Wrong term (" + row.actualTerm + " vs. " + off.term + ")", cls: "flag-bad" });
+        }
+        if (row.actualOrder !== off.order) {
+          if (cats.indexOf("sequence") === -1) cats.push("sequence");
+          tags.push({ text: "Out of order (expected #" + off.order + ")", cls: "flag-bad" });
+        }
+        if (study !== teacher) {
+          cats.push("mismatch");
+          tags.push({ text: "Study Guide vs. Teacher's Guide mismatch", cls: "flag-bad" });
+        }
+
+        if (!tags.length) {
+          return { cats: ["exact"], tags: [{ text: "Exact match", cls: "flag-ok" }] };
+        }
+        return { cats: cats, tags: tags };
+      }
+
+      function flagsHtml(c) {
+        return '<div class="flag-list">' + c.tags.map(function (t) {
+          return '<span class="flag-tag ' + t.cls + '">' + esc(t.text) + "</span>";
+        }).join("") + "</div>";
+      }
+
+      function updateSummary() {
+        var cts = { exact: 0, wording: 0, sequence: 0, mismatch: 0, uncovered: 0 };
+        lessons.forEach(function (r) {
+          classify(r).cats.forEach(function (k) { if (cts.hasOwnProperty(k)) cts[k]++; });
+        });
+        document.getElementById("audit-summary").innerHTML =
+          "<strong>Summary:</strong> " +
+          cts.exact + " exact · " +
+          cts.wording + " wording/merged · " +
+          cts.sequence + " out of order / wrong term · " +
+          cts.mismatch + " guide mismatch · " +
+          cts.uncovered + " uncovered.";
+      }
+
+      function renderOfficial() {
+        document.getElementById("official-tbody").innerHTML = OFFICIAL.map(function (o) {
+          return "<tr>" +
+            '<td><span class="lesson-code">' + esc(o.code) + "</span></td>" +
+            "<td>" + esc(o.term) + "</td>" +
+            "<td>#" + o.order + "</td>" +
+            "<td>" + esc(o.text) + "</td>" +
+          "</tr>";
+        }).join("");
+      }
+
+      function render() {
+        var fb = document.getElementById("audit-filters");
+        var isOfficial = (activeTab === "official");
+        fb.innerHTML = FILTERS.map(function (f) {
+          return '<button type="button" class="btn' + (activeFilter === f.key ? " is-active" : "") + '" data-filter="' + f.key + '"' + (isOfficial ? " disabled" : "") + '>' + esc(f.label) + "</button>";
+        }).join("");
+        fb.querySelectorAll("[data-filter]").forEach(function (b) {
+          b.addEventListener("click", function () { activeFilter = b.dataset.filter; render(); });
+        });
+
+        updateSummary();
+
+        var visible = lessons.map(function (r) { return { row: r, c: classify(r) }; }).filter(function (item) {
+          return activeFilter === "all" || item.c.cats.indexOf(activeFilter) >= 0;
+        });
+
+        var tbody = document.getElementById("audit-tbody");
+        tbody.innerHTML = visible.map(function (item) {
+          var r = item.row, off = OFFICIAL[r.officialIdx], idx = lessons.indexOf(r);
+          var seqBad = r.actualTerm !== off.term || r.actualOrder !== off.order;
+          return "<tr>" +
+            '<td><span class="lesson-code">' + esc(r.code) + "</span></td>" +
+            '<td class="term-cell"><div><strong>Actual:</strong> ' + esc(r.actualTerm) + ", #" + r.actualOrder + "</div>" +
+              '<div class="' + (seqBad ? "term-mismatch" : "") + '"><strong>Official:</strong> ' + esc(off.term) + ", #" + off.order + "</div></td>" +
+            "<td>" + flagsHtml(item.c) + "</td>" +
+            '<td><input type="text" class="comp-input" data-idx="' + idx + '" data-field="studyStated" value="' + esc(r.studyStated) + '" aria-label="Study Guide stated competency for ' + esc(r.code) + '"></td>' +
+            '<td><input type="text" class="comp-input" data-idx="' + idx + '" data-field="teacherStated" value="' + esc(r.teacherStated) + '" aria-label="Teacher\'s Guide stated competency for ' + esc(r.code) + '"></td>' +
+            '<td><div class="off-head"><strong>' + esc(off.code) + "</strong> (" + esc(off.term) + ", #" + off.order + "): " + esc(off.text) + "</div>" +
+              '<div class="diff-box">' + wordDiffHtml(off.text, r.studyStated) + "</div></td>" +
+          "</tr>";
+        }).join("");
+
+        tbody.querySelectorAll("input[data-idx]").forEach(function (inp) {
+          inp.addEventListener("input", function () {
+            var i = +inp.dataset.idx;
+            var field = inp.dataset.field;
+            lessons[i][field] = inp.value;
+            var tr = inp.closest("tr");
+            var c = classify(lessons[i]);
+            tr.children[2].innerHTML = flagsHtml(c);
+            tr.children[5].querySelector(".diff-box").innerHTML = wordDiffHtml(OFFICIAL[lessons[i].officialIdx].text, lessons[i].studyStated);
+            updateSummary();
+          });
+        });
+      }
+
+      document.getElementById("run-audit-btn").addEventListener("click", function () {
+        render();
+        var log = document.getElementById("run-log");
+        var status = document.getElementById("run-status");
+        var issues = lessons.filter(function (r) { return classify(r).cats[0] !== "exact"; }).length;
+        log.classList.add("is-flashed");
+        status.textContent = "Checked 12 Study Guides & 12 Teacher's Guides (24 files) · " + issues + " lesson(s) flagged";
+        status.style.color = "#0d4a22";
+        status.style.fontWeight = "700";
+        window.setTimeout(function () { log.classList.remove("is-flashed"); }, 1400);
+      });
+
+      document.getElementById("audit-reset").addEventListener("click", function () {
+        lessons = JSON.parse(JSON.stringify(DEFAULT_LESSONS));
+        activeFilter = "all";
+        var status = document.getElementById("run-status");
+        status.textContent = "";
+        status.style.color = "#526068";
+        status.style.fontWeight = "400";
+        render();
+      });
+
+      document.querySelectorAll("[data-tab]").forEach(function (t) {
+        t.addEventListener("click", function () {
+          activeTab = t.dataset.tab;
+          var isOfficial = activeTab === "official";
+          document.querySelectorAll("[data-tab]").forEach(function (x) {
+            var act = x === t;
+            x.classList.toggle("is-active", act);
+            x.setAttribute("aria-selected", String(act));
+          });
+          document.getElementById("panel-review").hidden = isOfficial;
+          document.getElementById("panel-official").hidden = !isOfficial;
+          document.querySelectorAll("[data-filter]").forEach(function (btn) {
+            btn.disabled = isOfficial;
+          });
+        });
+      });
+
+      renderOfficial();
+      render();
+    })();
+  </script>
+</body>
+</html>

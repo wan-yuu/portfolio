@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Specific Heat &amp; Thermal Equilibrium — Adaptive Reflow Sample</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1e2426;
+      --accent: #0d5257;
+      --accent-soft: #e2f0f0;
+      --amber: #8a5200;
+      --line: #a7c4c6;
+      --paper: #ffffff;
+      --bg-outer: #e9eff0;
+      --surface-soft: #f4f8f8;
+      --font-body: "Verdana", "Segoe UI", system-ui, sans-serif;
+      --line-h: 1.7;
+      --letter-sp: normal;
+      --word-sp: normal;
+      --para-gap: 1rem;
+      font-family: var(--font-body);
+      font-size: 100%;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg-outer);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: var(--line-h);
+      letter-spacing: var(--letter-sp);
+      word-spacing: var(--word-sp);
+      overflow-wrap: break-word;
+    }
+    a { color: #0a4448; text-decoration: underline; text-underline-offset: 0.16em; }
+    a:hover { text-decoration-thickness: 2px; }
+    a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 3px solid #965400;
+      outline-offset: 2px;
+    }
+    h1, h2, h3, h4 {
+      line-height: 1.25;
+      color: var(--accent);
+      scroll-margin-top: 4.5rem;
+    }
+    h1 { font-size: clamp(1.55rem, 4.2vw, 2.15rem); margin: 0; }
+    h2 { font-size: 1.32rem; margin: 1.9rem 0 0.7rem; }
+    h3 { font-size: 1.15rem; margin: 1.5rem 0 0.55rem; }
+    p { margin: 0 0 var(--para-gap); }
+    ul, ol { padding-inline-start: 1.4em; margin: 0.45rem 0 1.2rem; }
+    li { margin: 0.25rem 0; }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); white-space: nowrap;
+    }
+    .skip {
+      position: absolute; left: 0.75rem; top: -20rem;
+      background: #fff; padding: 0.7rem; z-index: 9999; border: 2px solid var(--accent);
+    }
+    .skip:focus { top: 0.5rem; }
+
+    .topline {
+      height: 7px;
+      background: linear-gradient(90deg, #0d5257 0 24%, #2b8a8f 24% 100%);
+    }
+    .mast {
+      max-width: 960px; margin: auto; display: flex; justify-content: space-between;
+      align-items: center; gap: 0.8rem; padding: 0.65rem clamp(1rem, 4vw, 2rem);
+      color: var(--accent); font-size: 0.86rem; font-weight: 700;
+    }
+    .meta {
+      background: var(--accent); color: #fff; font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 0.03em; padding: 0.35rem clamp(1rem, 4vw, 2rem);
+    }
+    .meta span + span { margin-left: 1.2em; }
+
+    .shell {
+      max-width: 960px; margin: 0 auto; background: var(--paper);
+      box-shadow: 0 0 18px rgba(0, 0, 0, 0.08); min-height: 100vh;
+    }
+    .shell:fullscreen,
+    .shell:-webkit-full-screen {
+      max-width: none; width: 100%; height: 100%; overflow: auto; box-shadow: none;
+    }
+
+    /* Sticky Reading & Accessibility Bar */
+    .reading-bar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface-soft);
+      border-bottom: 1.5px solid var(--line);
+      padding: 0.45rem clamp(0.75rem, 3vw, 2rem);
+    }
+    .reading-bar-inner {
+      max-width: 780px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.45rem 0.65rem;
+    }
+    .bar-group {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem;
+    }
+    .bar-field {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      font-size: 0.8rem; font-weight: 700; color: var(--accent);
+    }
+    .bar-field select {
+      font: inherit; font-size: 0.8rem; font-weight: 600;
+      padding: 0.25rem 0.4rem; min-height: 36px;
+      background: #fff; color: var(--ink);
+      border: 1.5px solid #6e9396; border-radius: 3px; cursor: pointer;
+    }
+    .bar-btn {
+      font: inherit; font-size: 0.8rem; font-weight: 700;
+      padding: 0.3rem 0.65rem; min-height: 36px;
+      background: #fff; color: var(--accent);
+      border: 1.5px solid #6e9396; border-radius: 3px; cursor: pointer;
+    }
+    .bar-btn[aria-pressed="true"] {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+    }
+
+    /* Accessibility & TOC dropdown menus */
+    .a11y-menu, .toc-menu { position: relative; }
+    .a11y-menu > summary, .toc-menu > summary {
+      list-style: none; display: inline-flex; align-items: center; gap: 0.35rem;
+      font-size: 0.8rem; font-weight: 700; padding: 0.3rem 0.65rem; min-height: 36px;
+      background: #fff; color: var(--accent);
+      border: 1.5px solid #6e9396; border-radius: 3px; cursor: pointer; user-select: none;
+    }
+    .a11y-menu > summary::-webkit-details-marker,
+    .toc-menu > summary::-webkit-details-marker { display: none; }
+    .a11y-menu[open] > summary, .toc-menu[open] > summary {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+    }
+    .a11y-menu > summary svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .a11y-count {
+      display: inline-grid; place-items: center; min-width: 18px; height: 18px;
+      padding: 0 4px; font-size: 0.72rem; font-weight: 700;
+      background: #965400; color: #fff; border-radius: 2px;
+    }
+    .a11y-count.is-empty { background: #cbd5d6; color: #2b3e40; }
+
+    .a11y-panel, .toc-panel {
+      position: absolute; left: 0; right: auto; top: calc(100% + 5px); z-index: 60;
+      width: 295px; max-width: calc(100vw - 16px);
+      max-height: calc(100vh - 110px); overflow-y: auto;
+      background: #fff; color: var(--ink);
+      border: 2px solid var(--accent); border-radius: 3px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+      padding: 0.7rem 0.8rem;
+      font-size: 0.84rem;
+    }
+    .a11y-sec {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--accent); margin: 0.55rem 0 0.35rem;
+      border-bottom: 1px solid #d5e2e3; padding-bottom: 0.18rem;
+    }
+    .a11y-sec:first-child { margin-top: 0; }
+    .a11y-fonts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; }
+    .a11y-font-opt {
+      font: inherit; font-size: 0.76rem; font-weight: 600; padding: 0.35rem 0.45rem;
+      border: 1.5px solid #9ab5b7; background: #fff; color: var(--ink);
+      border-radius: 3px; cursor: pointer; text-align: left;
+    }
+    .a11y-font-opt[aria-checked="true"] {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+    }
+    .a11y-switch {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+      width: 100%; padding: 0.42rem 0.3rem; margin: 0.1rem 0;
+      background: transparent; border: none; border-bottom: 1px solid #edf2f2;
+      text-align: left; cursor: pointer; font: inherit; color: var(--ink);
+    }
+    .a11y-switch:hover { background: #f4f8f8; }
+    .a11y-name { display: block; font-weight: 700; font-size: 0.8rem; }
+    .a11y-desc { display: block; font-size: 0.72rem; color: #47585a; line-height: 1.3; }
+    .a11y-state-box {
+      flex-shrink: 0; font-size: 0.7rem; font-weight: 700; min-width: 34px; text-align: center;
+      padding: 2px 5px; border: 1.5px solid #7f9fa2; background: #f1f5f5; color: #2b3e40; border-radius: 2px;
+    }
+    .a11y-switch[aria-checked="true"] .a11y-state-box {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+    }
+    .a11y-footer { margin-top: 0.55rem; text-align: right; }
+    .a11y-footer button {
+      font: inherit; font-size: 0.78rem; font-weight: 700; padding: 0.3rem 0.6rem;
+      border: 1.5px solid #6e9396; background: #fff; color: var(--accent); border-radius: 3px; cursor: pointer;
+    }
+    .a11y-footer button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .toc-panel ul { list-style: none; margin: 0; padding: 0; }
+    .toc-panel ul ul { padding-inline-start: 0.9rem; border-left: 2px solid var(--line); margin-left: 0.35rem; }
+    .toc-panel a { display: block; padding: 0.25rem 0.2rem; font-size: 0.82rem; }
+    .toc-panel > ul > li > a { font-weight: 700; }
+
+    .content { max-width: 780px; padding: clamp(1rem, 4vw, 2.3rem); margin: auto; }
+    .titleblock { border-block: 2px solid var(--accent); padding: 0.85rem 0 0.95rem; margin: 0 0 1.3rem; }
+    .lesson-kicker { margin: 0 0 0.25rem; font-size: 0.92rem; font-weight: 700; color: var(--accent); }
+    .section-heading { border-block: 1px solid var(--line); background: var(--accent-soft); padding: 0.4rem 0.75rem; }
+    .section-heading.amber { background: #fdf3df; border-color: #dfbe82; color: #5c3700; }
+
+    /* Figures & Lightbox Trigger */
+    figure { margin: 1.4rem 0 1.7rem; text-align: center; break-inside: avoid; }
+    .figure-zoom-btn {
+      display: block; width: 100%; max-width: 540px; margin: 0 auto; padding: 0;
+      border: 1px solid var(--line); background: #fff; cursor: zoom-in; position: relative;
+    }
+    .figure-zoom-btn:hover { border-color: var(--accent); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
+    .figure-zoom-btn svg { display: block; width: 100%; height: auto; }
+    .zoom-hint {
+      display: block; font-size: 0.76rem; font-weight: 600; color: var(--accent);
+      background: var(--surface-soft); border-top: 1px solid var(--line); padding: 0.25rem 0.5rem; text-align: right;
+    }
+    figcaption { font-size: 0.88rem; line-height: 1.45; margin: 0.5rem auto 0; max-width: 62ch; }
+    .description {
+      text-align: left; margin: 0.5rem auto 0; max-width: 62ch; font-size: 0.86rem;
+      color: #26393b; border-left: 3px solid var(--line); padding: 0.2rem 0.7rem; background: var(--surface-soft);
+    }
+    .description summary { cursor: pointer; font-weight: 700; padding: 0.35rem 0; color: var(--accent); }
+
+    .callout, .keypoints {
+      border-left: 4px solid #2b8a8f; margin: 1.5rem 0; padding: 0.8rem 1rem; background: var(--surface-soft);
+    }
+    .callout p:last-child, .keypoints ul:last-child { margin-bottom: 0; }
+
+    .table-scroll { overflow-x: auto; max-width: 100%; margin: 1.1rem 0 1.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 420px; }
+    caption { text-align: left; margin-bottom: 0.35rem; font-size: 0.9rem; }
+    caption strong { color: var(--accent); }
+    th, td { padding: 0.5rem 0.65rem; border: 1px solid #89aeb1; text-align: left; }
+    thead th { background: var(--accent-soft); font-weight: 700; }
+
+    .footer {
+      display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
+      padding: 0.9rem clamp(1rem, 4vw, 2rem); border-top: 4px solid var(--accent);
+      color: var(--accent); font-size: 0.84rem;
+    }
+
+    /* Fullscreen button */
+    #fs-btn {
+      position: fixed; right: 12px; bottom: 12px; z-index: 80;
+      width: 44px; height: 44px; display: grid; place-items: center;
+      border: 1.5px solid var(--accent); background: #fff; color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16); cursor: pointer;
+    }
+    #fs-btn svg { width: 20px; height: 20px; }
+
+    /* Reading Guide Ruler */
+    #reading-ruler {
+      position: fixed; left: 0; right: 0; top: 45vh; height: 2.35rem;
+      pointer-events: none; z-index: 70;
+      background: rgba(255, 244, 179, 0.32);
+      border-top: 2px solid rgba(13, 82, 87, 0.55);
+      border-bottom: 2px solid rgba(13, 82, 87, 0.55);
+    }
+    #reading-ruler[hidden] { display: none; }
+
+    /* Lightbox Dialog */
+    dialog.img-dialog {
+      width: min(92vw, 760px); max-width: 96vw; padding: 0;
+      border: 2px solid var(--accent); border-radius: 3px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+      background: #fff; color: var(--ink);
+    }
+    dialog.img-dialog::backdrop { background: rgba(0, 0, 0, 0.62); }
+    .dlg-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+      padding: 0.55rem 0.75rem; background: var(--surface-soft); border-bottom: 1px solid var(--line);
+    }
+    .dlg-controls { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+    .dlg-controls button {
+      font: inherit; font-size: 0.8rem; font-weight: 700; padding: 0.3rem 0.6rem;
+      border: 1.5px solid #6e9396; background: #fff; color: var(--accent); border-radius: 3px; cursor: pointer;
+    }
+    .dlg-stage {
+      height: 55vh; min-height: 240px; overflow: auto; background: #f2f5f5;
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .dlg-stage-inner {
+      transform-origin: center center; transition: transform 0.12s ease;
+      background: #fff; border: 1px solid var(--line); width: 100%; max-width: 580px;
+    }
+    .dlg-stage-inner svg { display: block; width: 100%; height: auto; }
+    .dlg-caption {
+      padding: 0.6rem 0.85rem; font-size: 0.84rem; border-top: 1px solid var(--line); background: #fff;
+    }
+
+    /* Accessibility Modes */
+    html.font-wide { --font-body: "Trebuchet MS", "Segoe UI", Arial, sans-serif; --letter-sp: 0.04em; }
+    html.font-hyper { --font-body: "Tahoma", "Verdana", "Segoe UI", sans-serif; --letter-sp: 0.02em; }
+    html.font-georgia { --font-body: Georgia, "Times New Roman", serif; }
+
+    html.a11y-spacing {
+      --line-h: 2.05;
+      --letter-sp: 0.075em;
+      --word-sp: 0.16em;
+      --para-gap: 1.45rem;
+    }
+    html.a11y-warm {
+      --bg-outer: #ece3cf;
+      --paper: #f7f1e3;
+      --surface-soft: #efe6d1;
+      --accent-soft: #e6dcc4;
+      --line: #b5a684;
+    }
+    html.a11y-contrast {
+      --bg-outer: #000000;
+      --paper: #000000;
+      --ink: #ffffff;
+      --accent: #ffe600;
+      --accent-soft: #1a1a00;
+      --surface-soft: #141414;
+      --line: #ffe600;
+    }
+    html.a11y-contrast a { color: #ffe600; }
+    html.a11y-contrast .meta { background: #ffe600; color: #000000; }
+    html.a11y-contrast .section-heading.amber { background: #261f00; color: #ffe600; border-color: #ffe600; }
+    html.a11y-contrast .bar-btn,
+    html.a11y-contrast .bar-field select,
+    html.a11y-contrast .a11y-menu > summary,
+    html.a11y-contrast .toc-menu > summary,
+    html.a11y-contrast .a11y-panel,
+    html.a11y-contrast .toc-panel,
+    html.a11y-contrast .a11y-font-opt,
+    html.a11y-contrast .a11y-footer button,
+    html.a11y-contrast #fs-btn,
+    html.a11y-contrast dialog.img-dialog {
+      background: #000000; color: #ffffff; border-color: #ffe600;
+    }
+    html.a11y-contrast .bar-btn[aria-pressed="true"],
+    html.a11y-contrast .a11y-font-opt[aria-checked="true"],
+    html.a11y-contrast .a11y-menu[open] > summary,
+    html.a11y-contrast .toc-menu[open] > summary,
+    html.a11y-contrast .a11y-switch[aria-checked="true"] .a11y-state-box {
+      background: #ffe600; color: #000000;
+    }
+    html.a11y-contrast .a11y-desc { color: #e5e5e5; }
+    html.a11y-contrast .description { color: #ffffff; }
+    html.a11y-contrast .zoom-hint { background: #141414; color: #ffe600; }
+    html.a11y-contrast #reading-ruler { background: rgba(255, 230, 0, 0.22); border-color: #ffe600; }
+
+    @media (max-width: 560px) {
+      body { background: var(--paper); }
+      .shell { box-shadow: none; }
+      .content { padding: 1rem; }
+    }
+    @media print {
+      body { background: #fff; font-size: 11pt; }
+      .shell { box-shadow: none; }
+      .content { max-width: none; padding: 0.25in; }
+      .reading-bar, .skip, #fs-btn, #reading-ruler, .toplink, .zoom-hint { display: none !important; }
+      h2, h3, h4 { break-after: avoid; }
+      a { color: inherit; }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip" href="#lesson-content">Skip to lesson content</a>
+  <div class="shell">
+    <header>
+      <div class="topline"></div>
+      <div class="mast">
+        <span>Unit 3: Thermal Energy</span>
+        <span>Adaptive Reflow Demo</span>
+      </div>
+      <div class="meta">
+        <span>Student Reading View</span>
+        <span>High School Physical Science</span>
+      </div>
+    </header>
+
+    <!-- Sticky Reading & Accessibility Bar -->
+    <div class="reading-bar" role="region" aria-label="Reading and accessibility tools">
+      <div class="reading-bar-inner">
+        <div class="bar-group">
+          <label class="bar-field" for="size-select">
+            <span>Size</span>
+            <select id="size-select" aria-label="Text size">
+              <option value="90">Small (90%)</option>
+              <option value="100" selected>Regular (100%)</option>
+              <option value="110">Medium (110%)</option>
+              <option value="120">Large (120%)</option>
+              <option value="125">XL (125%)</option>
+              <option value="150">Huge (150%)</option>
+            </select>
+          </label>
+          <label class="bar-field" for="font-select">
+            <span>Font</span>
+            <select id="font-select" aria-label="Font family">
+              <option value="default" selected>Default (Verdana)</option>
+              <option value="wide">Wide-spaced sans</option>
+              <option value="hyper">Hyperlegible sans</option>
+              <option value="georgia">Georgia</option>
+            </select>
+          </label>
+          <button id="contrast-btn" class="bar-btn" type="button" aria-pressed="false">High contrast</button>
+        </div>
+
+        <div class="bar-group">
+          <details class="a11y-menu" id="a11y-menu">
+            <summary id="a11y-heading">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" y1="6" x2="20" y2="6"/>
+                <circle cx="9" cy="6" r="2" fill="currentColor" stroke="none"/>
+                <line x1="4" y1="12" x2="20" y2="12"/>
+                <circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/>
+                <line x1="4" y1="18" x2="20" y2="18"/>
+                <circle cx="11" cy="18" r="2" fill="currentColor" stroke="none"/>
+              </svg>
+              <span>Accessibility</span>
+              <span class="a11y-count is-empty" id="a11y-count" aria-hidden="true">0</span>
+            </summary>
+            <div class="a11y-panel" role="region" aria-labelledby="a11y-heading">
+              <div class="a11y-sec" id="a11y-font-label">Font</div>
+              <div class="a11y-fonts" role="radiogroup" aria-labelledby="a11y-font-label">
+                <button type="button" class="a11y-font-opt" role="radio" aria-checked="true" data-font-opt="default">Default</button>
+                <button type="button" class="a11y-font-opt" role="radio" aria-checked="false" data-font-opt="wide">Wide sans</button>
+                <button type="button" class="a11y-font-opt" role="radio" aria-checked="false" data-font-opt="hyper">Hyperlegible</button>
+                <button type="button" class="a11y-font-opt" role="radio" aria-checked="false" data-font-opt="georgia">Georgia</button>
+              </div>
+              <div class="a11y-sec">Display &amp; Focus</div>
+              <button type="button" class="a11y-switch" role="switch" aria-checked="false" data-a11y="spacing">
+                <span><span class="a11y-name">Extra text spacing</span><span class="a11y-desc">Wider line, letter, word &amp; paragraph gaps</span></span>
+                <span class="a11y-state-box" aria-hidden="true">OFF</span>
+              </button>
+              <button type="button" class="a11y-switch" role="switch" aria-checked="false" data-a11y="warm">
+                <span><span class="a11y-name">Warm paper tint</span><span class="a11y-desc">Soft cream surface to reduce glare</span></span>
+                <span class="a11y-state-box" aria-hidden="true">OFF</span>
+              </button>
+              <button type="button" class="a11y-switch" role="switch" aria-checked="false" data-a11y="contrast">
+                <span><span class="a11y-name">High contrast</span><span class="a11y-desc">Black background with yellow &amp; white text</span></span>
+                <span class="a11y-state-box" aria-hidden="true">OFF</span>
+              </button>
+              <button type="button" class="a11y-switch" role="switch" aria-checked="false" data-a11y="ruler">
+                <span><span class="a11y-name">Reading guide ruler</span><span class="a11y-desc">Focus band following pointer or Alt+↑/↓</span></span>
+                <span class="a11y-state-box" aria-hidden="true">OFF</span>
+              </button>
+              <div class="a11y-footer">
+                <button id="a11y-reset" type="button" disabled>Reset all</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="toc-menu" id="toc-menu">
+            <summary id="toc-heading">Table of Contents</summary>
+            <nav class="toc-panel" aria-labelledby="toc-heading">
+              <ul>
+                <li><a href="#introduction">Introduction</a></li>
+                <li><a href="#learning-targets">Learning Targets</a></li>
+                <li><a href="#core-lesson">Core Lesson</a>
+                  <ul>
+                    <li><a href="#specific-heat">Specific Heat Capacity</a></li>
+                    <li><a href="#heating-comparison">Comparing Water and Aluminum</a></li>
+                    <li><a href="#equilibrium">Thermal Equilibrium in a Calorimeter</a></li>
+                  </ul>
+                </li>
+                <li><a href="#key-points">Key Points</a></li>
+              </ul>
+            </nav>
+          </details>
+        </div>
+      </div>
+      <div id="a11y-status" class="sr-only" role="status" aria-live="polite"></div>
+    </div>
+
+    <main class="content">
+      <div class="titleblock">
+        <p class="lesson-kicker">Lesson 2</p>
+        <h1>Specific Heat &amp; Thermal Equilibrium</h1>
+      </div>
+
+      <article id="lesson-content" tabindex="-1">
+        <h2 id="introduction" class="section-heading">Introduction</h2>
+        <p>On a sunny afternoon, a metal bench feels hot quickly while nearby pond water stays cool. Even when both receive the same thermal energy, their temperatures rise at very different rates.</p>
+
+        <h2 id="learning-targets" class="section-heading amber">Learning Targets</h2>
+        <ul>
+          <li>Define specific heat capacity and interpret its unit (J/kg·°C).</li>
+          <li>Compare temperature changes in materials receiving equal heat energy.</li>
+          <li>Explain how two objects reach thermal equilibrium inside an insulated container.</li>
+        </ul>
+
+        <h2 id="core-lesson" class="section-heading">Core Lesson</h2>
+
+        <h3 id="specific-heat">Specific Heat Capacity</h3>
+        <p><strong>Specific heat capacity (<em>c</em>)</strong> is the amount of thermal energy required to raise the temperature of 1 kg of a substance by 1 °C. The energy transferred is given by <em>Q = mcΔT</em>, where <em>m</em> is mass and <em>ΔT</em> is temperature change.</p>
+
+        <div class="table-scroll">
+          <table>
+            <caption><strong>Table 1.</strong> Approximate specific heat values for common materials.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Substance</th>
+                <th scope="col">Specific Heat (J/kg·°C)</th>
+                <th scope="col">Temperature Response</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Water (liquid)</td>
+                <td>4,186</td>
+                <td>Warms and cools slowly</td>
+              </tr>
+              <tr>
+                <td>Aluminum</td>
+                <td>900</td>
+                <td>Warms moderately fast</td>
+              </tr>
+              <tr>
+                <td>Copper</td>
+                <td>385</td>
+                <td>Warms and cools fastest</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="heating-comparison">Comparing Water and Aluminum</h3>
+        <p>If 1 kg of water and 1 kg of aluminum sit under identical heaters for the same time, aluminum rises in temperature more than four times as fast because its specific heat is much lower.</p>
+
+        <figure>
+          <button type="button" class="figure-zoom-btn" data-zoom-fig="fig1" aria-label="Enlarge Figure 1: Temperature change over time for water and aluminum">
+            <svg id="fig1-svg" viewBox="0 0 520 230" width="520" height="230" role="img" aria-labelledby="fig1-title">
+              <title id="fig1-title">Temperature change over time for equal masses of water and aluminum</title>
+              <rect x="0" y="0" width="520" height="230" fill="#ffffff"/>
+              <line x1="65" y1="185" x2="480" y2="185" stroke="#1e2426" stroke-width="2"/>
+              <line x1="65" y1="25" x2="65" y2="185" stroke="#1e2426" stroke-width="2"/>
+              <line x1="65" y1="135" x2="480" y2="135" stroke="#d9e4e5" stroke-width="1"/>
+              <line x1="65" y1="85" x2="480" y2="85" stroke="#d9e4e5" stroke-width="1"/>
+              <line x1="65" y1="35" x2="480" y2="35" stroke="#d9e4e5" stroke-width="1"/>
+              <polyline points="65,175 455,48" fill="none" stroke="#9e3623" stroke-width="3.5"/>
+              <polyline points="65,175 455,146" fill="none" stroke="#0d5257" stroke-width="3.5"/>
+              <text x="355" y="64" font-family="Verdana, sans-serif" font-size="13" font-weight="700" fill="#9e3623">Aluminum (900 J/kg·°C)</text>
+              <text x="330" y="138" font-family="Verdana, sans-serif" font-size="13" font-weight="700" fill="#0d5257">Water (4,186 J/kg·°C)</text>
+              <text x="272" y="214" text-anchor="middle" font-family="Verdana, sans-serif" font-size="13" fill="#1e2426">Heating Time (minutes)</text>
+              <text x="24" y="108" text-anchor="middle" font-family="Verdana, sans-serif" font-size="13" fill="#1e2426" transform="rotate(-90 24 108)">Temperature (°C)</text>
+            </svg>
+            <span class="zoom-hint">Click or press Enter to enlarge &amp; zoom</span>
+          </button>
+          <figcaption id="fig1-cap"><strong>Figure 1.</strong> Sample comparison showing aluminum warming faster than an equal mass of water.</figcaption>
+          <details class="description">
+            <summary>Read full diagram description</summary>
+            <p>A line graph plots Temperature (°C) on the vertical axis against Heating Time (minutes) on the horizontal axis. Both lines start at the same initial temperature on the left. The red line labeled Aluminum (900 J/kg·°C) rises steeply to near the top of the graph, while the teal line labeled Water (4,186 J/kg·°C) rises much more gently.</p>
+          </details>
+        </figure>
+
+        <h3 id="equilibrium">Thermal Equilibrium in a Calorimeter</h3>
+        <p>When a hot metal block is placed inside cool water in an insulated cup, thermal energy leaves the metal and enters the water. Energy transfer continues until both reach the same final temperature — <strong>thermal equilibrium</strong>.</p>
+
+        <div class="callout">
+          <p><strong>Conservation rule:</strong> In a well-insulated cup, heat lost by the warm object equals heat gained by the cool water (<em>Q<sub>lost</sub> + Q<sub>gained</sub> = 0</em>).</p>
+        </div>
+
+        <figure>
+          <button type="button" class="figure-zoom-btn" data-zoom-fig="fig2" aria-label="Enlarge Figure 2: Heat flow inside an insulated calorimeter">
+            <svg id="fig2-svg" viewBox="0 0 520 200" width="520" height="200" role="img" aria-labelledby="fig2-title">
+              <title id="fig2-title">Heat flow from hot metal block to cool water inside an insulated cup</title>
+              <rect x="0" y="0" width="520" height="200" fill="#ffffff"/>
+              <rect x="175" y="42" width="170" height="130" fill="#e2f0f0" stroke="#0d5257" stroke-width="4"/>
+              <rect x="180" y="88" width="160" height="80" fill="#b7dde0"/>
+              <rect x="230" y="114" width="60" height="44" fill="#b84a32" stroke="#5f1f12" stroke-width="2"/>
+              <line x1="298" y1="30" x2="298" y2="128" stroke="#1e2426" stroke-width="3"/>
+              <circle cx="298" cy="132" r="6" fill="#9e3623"/>
+              <path d="M225,134 L196,134" stroke="#9e3623" stroke-width="2.5" marker-end="url(#arr)"/>
+              <path d="M260,110 L260,92" stroke="#9e3623" stroke-width="2.5"/>
+              <text x="158" y="130" text-anchor="end" font-family="Verdana, sans-serif" font-size="12" fill="#1e2426">Insulated cup</text>
+              <text x="360" y="128" font-family="Verdana, sans-serif" font-size="12" fill="#1e2426">Cool water absorbs heat</text>
+              <text x="360" y="55" font-family="Verdana, sans-serif" font-size="12" fill="#1e2426">Thermometer reads</text>
+              <text x="360" y="71" font-family="Verdana, sans-serif" font-size="12" fill="#1e2426">equilibrium temperature</text>
+              <text x="260" y="190" text-anchor="middle" font-family="Verdana, sans-serif" font-size="12" fill="#1e2426">Hot metal block cools until both temperatures match</text>
+              <defs>
+                <marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="#9e3623"/>
+                </marker>
+              </defs>
+            </svg>
+            <span class="zoom-hint">Click or press Enter to enlarge &amp; zoom</span>
+          </button>
+          <figcaption id="fig2-cap"><strong>Figure 2.</strong> Simplified insulated calorimeter showing energy moving from the warm block into the water.</figcaption>
+          <details class="description">
+            <summary>Read full diagram description</summary>
+            <p>A cross-section shows an insulated cup holding cool water and a submerged red metal block. Arrows point outward from the warm block into the surrounding water. A thermometer dips into the water to track the shared equilibrium temperature.</p>
+          </details>
+        </figure>
+
+        <h2 id="key-points" class="section-heading">Key Points</h2>
+        <div class="keypoints">
+          <ul>
+            <li>Higher specific heat means a material requires more thermal energy per kilogram for each 1 °C temperature rise.</li>
+            <li>Thermal energy flows from warmer objects to cooler objects until both reach thermal equilibrium.</li>
+            <li>All headings, tables, figures, and controls on this page reflow cleanly on phones, support keyboard focus, and print without extra interface chrome.</li>
+          </ul>
+        </div>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <span>Sample lesson · Adaptive Reflow</span>
+      <a class="toplink" href="#top">Back to top</a>
+    </footer>
+
+    <div id="reading-ruler" hidden aria-hidden="true"></div>
+
+    <button id="fs-btn" type="button" aria-label="Full screen" title="Full screen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5"/>
+      </svg>
+    </button>
+
+    <dialog id="img-dialog" class="img-dialog" aria-labelledby="dlg-title">
+      <div class="dlg-bar">
+        <strong id="dlg-title" style="font-size:0.88rem;">Enlarged figure</strong>
+        <div class="dlg-controls">
+          <button type="button" id="dlg-minus" aria-label="Zoom out">−</button>
+          <span id="dlg-scale" style="font-size:0.78rem;font-weight:700;min-width:40px;text-align:center;">100%</span>
+          <button type="button" id="dlg-plus" aria-label="Zoom in">+</button>
+          <button type="button" id="dlg-reset">Reset</button>
+          <button type="button" id="dlg-close">Close</button>
+        </div>
+      </div>
+      <div class="dlg-stage" id="dlg-stage" tabindex="0" aria-label="Scrollable enlarged diagram stage">
+        <div class="dlg-stage-inner" id="dlg-inner"></div>
+      </div>
+      <div class="dlg-caption" id="dlg-caption"></div>
+    </dialog>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var html = document.documentElement;
+      var sizeSel = document.getElementById("size-select");
+      var fontSel = document.getElementById("font-select");
+      var contrastBtn = document.getElementById("contrast-btn");
+      var a11yMenu = document.getElementById("a11y-menu");
+      var a11yCount = document.getElementById("a11y-count");
+      var a11yReset = document.getElementById("a11y-reset");
+      var a11yStatus = document.getElementById("a11y-status");
+      var ruler = document.getElementById("reading-ruler");
+      var tocMenu = document.getElementById("toc-menu");
+
+      var prefs = { size: "100", font: "default", spacing: false, warm: false, contrast: false, ruler: false };
+      var rulerY = Math.round(window.innerHeight * 0.42);
+
+      function announce(msg) {
+        a11yStatus.textContent = msg;
+      }
+
+      function applyPrefs() {
+        html.style.fontSize = prefs.size + "%";
+        sizeSel.value = prefs.size;
+
+        html.classList.remove("font-wide", "font-hyper", "font-georgia");
+        if (prefs.font === "wide") html.classList.add("font-wide");
+        else if (prefs.font === "hyper") html.classList.add("font-hyper");
+        else if (prefs.font === "georgia") html.classList.add("font-georgia");
+        fontSel.value = prefs.font;
+
+        document.querySelectorAll("[data-font-opt]").forEach(function (b) {
+          b.setAttribute("aria-checked", String(b.dataset.fontOpt === prefs.font));
+        });
+
+        html.classList.toggle("a11y-spacing", prefs.spacing);
+        html.classList.toggle("a11y-warm", prefs.warm);
+        html.classList.toggle("a11y-contrast", prefs.contrast);
+        contrastBtn.setAttribute("aria-pressed", String(prefs.contrast));
+
+        ruler.hidden = !prefs.ruler;
+        if (prefs.ruler) ruler.style.top = rulerY + "px";
+
+        document.querySelectorAll("[data-a11y]").forEach(function (sw) {
+          var on = !!prefs[sw.dataset.a11y];
+          sw.setAttribute("aria-checked", String(on));
+          var box = sw.querySelector(".a11y-state-box");
+          if (box) box.textContent = on ? "ON" : "OFF";
+        });
+
+        var count = (prefs.font !== "default" ? 1 : 0) +
+          (prefs.spacing ? 1 : 0) + (prefs.warm ? 1 : 0) +
+          (prefs.contrast ? 1 : 0) + (prefs.ruler ? 1 : 0);
+        a11yCount.textContent = String(count);
+        a11yCount.classList.toggle("is-empty", count === 0);
+        a11yReset.disabled = (count === 0 && prefs.size === "100");
+      }
+
+      sizeSel.addEventListener("change", function () {
+        prefs.size = sizeSel.value;
+        applyPrefs();
+        announce("Text size set to " + prefs.size + " percent");
+      });
+
+      fontSel.addEventListener("change", function () {
+        prefs.font = fontSel.value;
+        applyPrefs();
+        announce("Font changed");
+      });
+
+      document.querySelectorAll("[data-font-opt]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          prefs.font = b.dataset.fontOpt;
+          applyPrefs();
+          announce("Font set to " + b.textContent);
+        });
+      });
+
+      contrastBtn.addEventListener("click", function () {
+        prefs.contrast = !prefs.contrast;
+        applyPrefs();
+        announce("High contrast " + (prefs.contrast ? "on" : "off"));
+      });
+
+      document.querySelectorAll("[data-a11y]").forEach(function (sw) {
+        sw.addEventListener("click", function () {
+          var k = sw.dataset.a11y;
+          prefs[k] = !prefs[k];
+          applyPrefs();
+          announce(k + " " + (prefs[k] ? "on" : "off"));
+        });
+      });
+
+      a11yReset.addEventListener("click", function () {
+        prefs = { size: "100", font: "default", spacing: false, warm: false, contrast: false, ruler: false };
+        applyPrefs();
+        announce("All accessibility settings reset");
+      });
+
+      /* Reading guide ruler pointer & keyboard tracking */
+      document.addEventListener("pointermove", function (e) {
+        if (!prefs.ruler) return;
+        rulerY = Math.max(0, Math.min(window.innerHeight - 38, e.clientY - 19));
+        ruler.style.top = rulerY + "px";
+      }, { passive: true });
+
+      document.addEventListener("keydown", function (e) {
+        if (prefs.ruler && e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+          e.preventDefault();
+          rulerY = Math.max(0, Math.min(window.innerHeight - 38, rulerY + (e.key === "ArrowUp" ? -28 : 28)));
+          ruler.style.top = rulerY + "px";
+        }
+        if (e.key === "Escape") {
+          if (tocMenu.open) { tocMenu.open = false; tocMenu.querySelector("summary").focus(); }
+          if (a11yMenu.open) { a11yMenu.open = false; a11yMenu.querySelector("summary").focus(); }
+        }
+      });
+
+      /* Keep dropdown menus inside horizontal frame bounds */
+      function clampPanel(menu) {
+        var panel = menu.querySelector(".a11y-panel, .toc-panel");
+        if (!panel || !menu.open) return;
+        panel.style.left = "0px";
+        panel.style.right = "auto";
+        var r = panel.getBoundingClientRect();
+        var pad = 8;
+        if (r.right > window.innerWidth - pad) {
+          panel.style.left = (-(r.right - (window.innerWidth - pad))) + "px";
+        }
+        var r2 = panel.getBoundingClientRect();
+        if (r2.left < pad) {
+          var curLeft = parseFloat(panel.style.left) || 0;
+          panel.style.left = (curLeft + (pad - r2.left)) + "px";
+        }
+      }
+
+      [a11yMenu, tocMenu].forEach(function (menu) {
+        menu.addEventListener("toggle", function () {
+          if (menu.open) clampPanel(menu);
+        });
+      });
+
+      window.addEventListener("resize", function () {
+        if (a11yMenu.open) clampPanel(a11yMenu);
+        if (tocMenu.open) clampPanel(tocMenu);
+      });
+
+      /* Close menus on outside click */
+      document.addEventListener("click", function (e) {
+        if (tocMenu.open && !tocMenu.contains(e.target)) tocMenu.open = false;
+        if (a11yMenu.open && !a11yMenu.contains(e.target)) a11yMenu.open = false;
+      });
+
+      /* TOC link handling with focus management */
+      tocMenu.addEventListener("click", function (e) {
+        var link = e.target.closest('a[href^="#"]');
+        if (!link) return;
+        var target = document.getElementById(link.hash.slice(1));
+        if (!target) return;
+        e.preventDefault();
+        tocMenu.open = false;
+        if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "start" });
+      });
+
+      /* Image lightbox dialog with zoom controls */
+      var dlg = document.getElementById("img-dialog");
+      var dlgInner = document.getElementById("dlg-inner");
+      var dlgCaption = document.getElementById("dlg-caption");
+      var dlgScale = document.getElementById("dlg-scale");
+      var dlgStage = document.getElementById("dlg-stage");
+      var zoomVal = 1;
+      var lastTrigger = null;
+
+      function setZoom(next) {
+        zoomVal = Math.max(0.75, Math.min(3, next));
+        dlgInner.style.transform = "scale(" + zoomVal.toFixed(2) + ")";
+        dlgScale.textContent = Math.round(zoomVal * 100) + "%";
+      }
+
+      document.querySelectorAll("[data-zoom-fig]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var key = btn.dataset.zoomFig;
+          var svgEl = document.getElementById(key + "-svg");
+          var capEl = document.getElementById(key + "-cap");
+          if (!svgEl) return;
+          lastTrigger = btn;
+          dlgInner.innerHTML = "";
+          dlgInner.appendChild(svgEl.cloneNode(true));
+          dlgCaption.textContent = capEl ? capEl.textContent.trim() : "";
+          setZoom(1);
+          if (typeof dlg.showModal === "function") dlg.showModal();
+          else dlg.setAttribute("open", "");
+          document.getElementById("dlg-close").focus({ preventScroll: true });
+        });
+      });
+
+      document.getElementById("dlg-plus").addEventListener("click", function () { setZoom(zoomVal * 1.25); });
+      document.getElementById("dlg-minus").addEventListener("click", function () { setZoom(zoomVal / 1.25); });
+      document.getElementById("dlg-reset").addEventListener("click", function () { setZoom(1); });
+      document.getElementById("dlg-close").addEventListener("click", function () { dlg.close(); });
+      dlgStage.addEventListener("wheel", function (e) {
+        if (!e.ctrlKey && Math.abs(e.deltaY) < 4) return;
+        e.preventDefault();
+        setZoom(zoomVal * (e.deltaY < 0 ? 1.15 : 0.87));
+      }, { passive: false });
+      dlgStage.addEventListener("keydown", function (e) {
+        if (e.key === "+" || e.key === "=") { e.preventDefault(); setZoom(zoomVal * 1.25); }
+        else if (e.key === "-") { e.preventDefault(); setZoom(zoomVal / 1.25); }
+        else if (e.key === "0") { e.preventDefault(); setZoom(1); }
+      });
+      dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+      dlg.addEventListener("close", function () {
+        if (lastTrigger) lastTrigger.focus({ preventScroll: true });
+        lastTrigger = null;
+      });
+
+      /* Fullscreen with scroll-position sync */
+      var shell = document.querySelector(".shell");
+      var fsBtn = document.getElementById("fs-btn");
+      var fsPath = fsBtn.querySelector("path");
+      var wasFs = false, offset = 0;
+      function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+      function syncFs() {
+        var on = isFs();
+        if (on && !wasFs) shell.scrollTop = offset;
+        if (!on && wasFs) window.scrollTo(0, offset);
+        wasFs = on;
+        var label = on ? "Exit full screen" : "Full screen";
+        fsBtn.title = label;
+        fsBtn.setAttribute("aria-label", label);
+        fsPath.setAttribute("d", on ? "M3 8h5V3m13 5h-5V3m0 18v-5h5M8 21v-5H3" : "M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5");
+      }
+      fsBtn.addEventListener("click", function () {
+        try {
+          if (isFs()) {
+            offset = shell.scrollTop;
+            (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+          } else {
+            offset = window.scrollY;
+            (shell.requestFullscreen || shell.webkitRequestFullscreen).call(shell);
+          }
+        } catch (err) {
+          fsBtn.title = "Full screen unavailable";
+        }
+      });
+      shell.addEventListener("scroll", function () { if (isFs()) offset = shell.scrollTop; }, { passive: true });
+      document.addEventListener("fullscreenchange", syncFs);
+      document.addEventListener("webkitfullscreenchange", syncFs);
+
+      applyPrefs();
+    })();
+  </script>
+</body>
+</html>

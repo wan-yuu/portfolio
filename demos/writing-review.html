@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Writing Review — Lesson Document Before &amp; After</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --ink: #1f2428;
+      --muted: #525e66;
+      --border: #ccd3d9;
+      --canvas: #eef1f4;
+      --gen-bg: #fef08a;
+      --gen-line: #b45309;
+      --ins-bg: #fecdd3;
+      --ins-line: #be123c;
+      --ass-bg: #ccfbf1;
+      --ass-line: #0f766e;
+      --ok-bg: #dcfce7;
+      --ok-line: #15803d;
+      --font-ui: "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-doc: Georgia, serif;
+    }
+    html, body { margin: 0; min-height: 100%; font-family: var(--font-ui); font-size: 13px; color: var(--ink); background: var(--canvas); }
+    button { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }
+
+    .shell { display: flex; flex-direction: column; min-height: 100vh; }
+
+    .top-bar {
+      background: #fff; border-bottom: 1px solid var(--border);
+      padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .top-bar h1 { margin: 0; font-size: 15px; font-weight: 700; color: #16202a; }
+    .top-sub { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
+
+    .control-bar {
+      background: #f8fafb; border-bottom: 1px solid var(--border);
+      padding: 8px 16px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .control-row-primary, .control-row-layers {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+      min-height: 30px;
+    }
+    .mode-group, .filter-group { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .ctrl-label { font-size: 11px; font-weight: 700; color: #404b54; margin-right: 2px; }
+    .btn {
+      padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+      background: #fff; border: 1px solid #aeb8c2; border-radius: 3px; color: var(--ink);
+    }
+    .btn:hover:not(:disabled) { background: #f1f5f8; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.is-active { background: #1e293b; border-color: #1e293b; color: #fff; }
+    .btn-gen.is-active { background: #92400e; border-color: #78350f; color: #fff; }
+    .btn-ins.is-active { background: #9f1239; border-color: #881337; color: #fff; }
+    .btn-ass.is-active { background: #0f766e; border-color: #115e59; color: #fff; }
+    .swatch { display: inline-block; width: 9px; height: 9px; margin-right: 4px; border: 1px solid rgba(0,0,0,0.35); vertical-align: middle; }
+    .sw-gen { background: var(--gen-bg); border-color: var(--gen-line); }
+    .sw-ins { background: var(--ins-bg); border-color: var(--ins-line); }
+    .sw-ass { background: var(--ass-bg); border-color: var(--ass-line); }
+    .count-text { font-size: 12px; font-weight: 700; color: #334155; margin-left: auto; }
+
+    .workspace {
+      flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 18px; padding: 18px 16px 28px; max-width: 1060px; width: 100%; margin: 0 auto; align-items: start;
+    }
+
+    /* Clean lesson document sheet */
+    .lesson-sheet {
+      background: #fff; border: 1px solid var(--border); padding: 28px 34px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    .lesson-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+    .lesson-title { margin: 0 0 16px; font-size: 20px; color: #0f172a; border-bottom: 2px solid #1e293b; padding-bottom: 8px; }
+    .doc-sec-title { margin: 18px 0 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #334155; }
+    .doc-p {
+      margin: 0 0 12px; font-family: var(--font-doc); font-size: 15px; line-height: 1.85; color: #1f2428;
+    }
+    .choices-list {
+      list-style: none; padding: 0; margin: 8px 0 0; font-family: var(--font-doc); font-size: 14.5px; line-height: 1.75;
+    }
+    .choices-list li { margin-bottom: 4px; }
+
+    .hl {
+      font: inherit; border: none; padding: 0 2px; cursor: pointer; color: #111;
+      transition: outline 0.1s ease;
+    }
+    .hl-general { background: var(--gen-bg); border-bottom: 2px solid var(--gen-line); }
+    .hl-instructional { background: var(--ins-bg); border-bottom: 2px solid var(--ins-line); }
+    .hl-assessment { background: var(--ass-bg); border-bottom: 2px solid var(--ass-line); }
+    .hl.is-selected { outline: 2px solid #0f172a; }
+    .hl-fixed { background: var(--ok-bg); border-bottom: 2px solid var(--ok-line); color: #065f46; padding: 0 2px; }
+
+    .after-summary {
+      margin-top: 20px; padding: 12px 14px; background: #f0fdf4;
+      border: 1px solid #86efac; border-left: 4px solid #15803d; font-size: 12.5px; line-height: 1.5;
+    }
+    .after-summary h3 { margin: 0 0 6px; font-size: 13px; color: #14532d; }
+    .after-summary ul { margin: 0; padding-left: 18px; }
+
+    /* Right codebook inspector */
+    .inspector {
+      background: #fff; border: 1px solid var(--border); padding: 14px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      position: sticky; top: 12px;
+    }
+    .inspector h2 { margin: 0 0 8px; font-size: 13.5px; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; }
+    .detail-box { border: 1px solid #d5dce2; border-left: 4px solid #1e293b; padding: 10px 11px; background: #fafbfc; margin-bottom: 12px; font-size: 12px; line-height: 1.5; }
+    .detail-box.part-general { border-left-color: var(--gen-line); }
+    .detail-box.part-instructional { border-left-color: var(--ins-line); }
+    .detail-box.part-assessment { border-left-color: var(--ass-line); }
+    .detail-box.is-fixed { border-left-color: var(--ok-line); background: #f0fdf4; }
+    .d-part { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .d-type { margin: 2px 0 5px; font-size: 13px; font-weight: 700; color: #0f172a; }
+    .d-impact { font-size: 11.5px; font-weight: 700; color: #9a3412; margin: 0 0 6px; }
+    .d-reason { margin: 0 0 7px; color: #334155; }
+    .d-fix { background: #fff; border: 1px solid #cbd5e1; padding: 6px 8px; font-size: 11.5px; margin-bottom: 9px; }
+    .btn-apply {
+      background: #0f766e; color: #fff; border: none; border-radius: 3px;
+      padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; width: 100%;
+    }
+    .btn-apply:hover { background: #115e59; }
+    .fixed-label { font-size: 12px; font-weight: 700; color: var(--ok-line); }
+
+    .flag-index { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+    .flag-index button {
+      width: 100%; text-align: left; padding: 6px 8px; font-size: 11.5px;
+      background: #fff; border: 1px solid #d5dce2; border-radius: 2px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .flag-index button:hover { background: #f4f7f9; }
+    .flag-index button.is-selected { border-color: #0f172a; background: #eef2f6; font-weight: 700; }
+
+    [hidden] { display: none !important; }
+
+    @media (max-width: 820px) and (min-width: 621px) {
+      .workspace { grid-template-columns: minmax(0, 1fr) 250px; gap: 12px; padding: 14px 12px 24px; }
+      .lesson-sheet { padding: 20px 20px; }
+    }
+    @media (max-width: 620px) {
+      .workspace { grid-template-columns: 1fr; padding: 12px; }
+      .lesson-sheet { padding: 18px 16px; }
+      .inspector { position: static; }
+      .count-text { margin-left: 0; width: 100%; }
+    }
+  </style>
+<style id="site-look">
+:root{--font-ui:Verdana,"DejaVu Sans",Tahoma,sans-serif;--border:#C4C0B6;--ink:#000;--muted:#444;--brand:#000080;--brand-dark:#000080;--brand-soft:#ECE9E2;--canvas:#ECE9E2}
+html,body{background:#ECE9E2;font-size:12px}.header,.top-bar{display:none!important}
+.action-bar,.control-bar{background:#ECE9E2}.btn,.btn-apply{border-radius:0;border:1px solid #000;font-weight:normal;background:#fff}.btn:hover:not(:disabled){background:#FFFFCC}
+.btn-primary,.btn.is-active,.btn-apply{background:#000080!important;border-color:#000080!important;color:#fff!important;font-weight:bold}
+.view-tab{font-weight:normal;background:#D9D5CA;border-color:#808080}.view-tab.is-active{font-weight:bold;border-top:1px solid #808080}.tab-row,.footnote{background:#ECE9E2}
+.flag-tag,.comp-input,.flag-index button{border-radius:0}
+.lesson-sheet,.inspector{box-shadow:none;border-color:#808080}.lesson-kicker{display:none}.lesson-title{font:bold 21px/1.25 Georgia,Gelasio,"DejaVu Serif",serif;color:#000080;border-bottom:1px solid #808080}
+.doc-sec-title,.d-part{text-transform:none;letter-spacing:0;color:#000}.doc-sec-title{font-size:14px}.inspector h2{color:#000080;font:bold 16px/1.25 Georgia,Gelasio,"DejaVu Serif",serif}
+.detail-box,.detail-box.part-general,.detail-box.part-instructional,.detail-box.part-assessment,.after-summary{border-left-width:1px;background:#fff}.hl.is-selected{outline-color:#000}
+</style>
+</head>
+<body>
+  <div class="shell">
+    <header class="top-bar">
+      <div>
+        <h1>AI Writing Review — Lesson Document Before &amp; After</h1>
+        <p class="top-sub">Swap codebook highlight layers on the same AI-drafted lesson excerpt, inspect each error, and compare with the clean revision.</p>
+      </div>
+    </header>
+
+    <div class="control-bar">
+      <div class="control-row-primary">
+        <div class="mode-group" role="group" aria-label="Document version">
+          <button type="button" class="btn is-active" id="mode-before">Before</button>
+          <button type="button" class="btn" id="mode-after">After</button>
+        </div>
+        <button type="button" class="btn" id="reset-btn">Start over</button>
+        <span class="count-text" id="fix-count">0 of 6 issues fixed</span>
+      </div>
+
+      <div class="control-row-layers" id="layer-bar" role="group" aria-label="Codebook highlight layer">
+        <span class="ctrl-label">Show:</span>
+        <button type="button" class="btn is-active" data-layer="all">All 3 parts</button>
+        <button type="button" class="btn btn-gen" data-layer="general"><span class="swatch sw-gen" aria-hidden="true"></span>General</button>
+        <button type="button" class="btn btn-ins" data-layer="instructional"><span class="swatch sw-ins" aria-hidden="true"></span>Instructional</button>
+        <button type="button" class="btn btn-ass" data-layer="assessment"><span class="swatch sw-ass" aria-hidden="true"></span>Assessment</button>
+      </div>
+    </div>
+
+    <main class="workspace">
+      <!-- Lesson Excerpt -->
+      <article class="lesson-sheet" id="lesson-sheet"></article>
+
+      <!-- Codebook Inspector -->
+      <aside class="inspector" aria-label="Codebook inspector">
+        <h2 id="inspector-heading">What’s wrong here</h2>
+        <div id="detail-area"></div>
+        <h2 style="margin-top:12px;">All the mistakes</h2>
+        <ul class="flag-index" id="flag-index"></ul>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var ISSUES = {
+        g1: {
+          id: "g1", part: "general", partLabel: "General",
+          bad: "incredibly fascinating and essential cornerstone",
+          fixText: "key property",
+          type: "Filler / promotional tone",
+          impact: "Low — slows reading without adding information",
+          reason: "AI drafts often pad definitions with hype adjectives that distract students from the actual concept.",
+          fixDesc: "Replace with plain, precise phrasing: \"key property\"."
+        },
+        g2: {
+          id: "g2", part: "general", partLabel: "General",
+          bad: "it is important to note that",
+          fixText: "",
+          type: "Throat-clearing phrase",
+          impact: "Low — adds word count",
+          reason: "Delays the point of the sentence; cut it so the scientific claim lands immediately.",
+          fixDesc: "Delete the phrase entirely."
+        },
+        i1: {
+          id: "i1", part: "instructional", partLabel: "Instructional",
+          bad: "want to reach the same temperature",
+          fixText: "collide and transfer kinetic energy until both reach the same average temperature",
+          type: "Anthropomorphism (false agency)",
+          impact: "High — builds a misconception about heat",
+          reason: "Molecules do not have goals or desires. Describing them as 'wanting' equilibrium hides the physical mechanism.",
+          fixDesc: "State the mechanism: collide and transfer kinetic energy until average temperatures match."
+        },
+        i2: {
+          id: "i2", part: "instructional", partLabel: "Instructional",
+          bad: "heat disappears",
+          fixText: "net heat transfer stops",
+          type: "Imprecise concept",
+          impact: "High — contradicts conservation of energy",
+          reason: "Thermal energy does not vanish at equilibrium; only the net transfer stops.",
+          fixDesc: "Change to \"net heat transfer stops\"."
+        },
+        a1: {
+          id: "a1", part: "assessment", partLabel: "Assessment",
+          bad: "Because copper has a low specific heat (385 J/kg·°C) and therefore needs much less energy per kilogram to rise by 1 °C",
+          fixText: "Copper has a lower specific heat.",
+          type: "Longest-choice cue",
+          impact: "Medium — lets students guess without knowing the science",
+          reason: "When the correct option is far longer and more detailed than the distractors, test-takers pick it by shape rather than mastery.",
+          fixDesc: "Shorten all four options to parallel length and structure."
+        },
+        a2: {
+          id: "a2", part: "assessment", partLabel: "Assessment",
+          bad: "None of the above",
+          fixText: "Copper contains fewer particles.",
+          type: "Weak distractor",
+          impact: "Medium — lowers diagnostic value",
+          reason: "Does not reveal which misconception a student actually holds.",
+          fixDesc: "Replace with a plausible distractor tied to a real misconception."
+        }
+      };
+
+      var ORDER = ["g1", "g2", "i1", "i2", "a1", "a2"];
+      var mode = "before";
+      var layer = "all";
+      var selectedId = "g1";
+      var fixed = {};
+
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function renderSpan(id) {
+        var iss = ISSUES[id];
+        if (fixed[id]) {
+          return iss.fixText ? '<span class="hl-fixed">' + esc(iss.fixText) + "</span>" : "";
+        }
+        var visible = (layer === "all" || layer === iss.part);
+        if (!visible) return esc(iss.bad);
+        return '<button type="button" class="hl hl-' + iss.part + (selectedId === id ? " is-selected" : "") + '" data-pick="' + id + '">' + esc(iss.bad) + "</button>";
+      }
+
+      function getVisibleIds() {
+        return ORDER.filter(function (id) { return layer === "all" || ISSUES[id].part === layer; });
+      }
+
+      function renderLesson() {
+        var sheet = document.getElementById("lesson-sheet");
+        if (mode === "after") {
+          sheet.innerHTML =
+            '<p class="lesson-kicker">Lesson 2 · Clean Revised Version</p>' +
+            '<h2 class="lesson-title">Specific Heat &amp; Thermal Equilibrium</h2>' +
+            '<h3 class="doc-sec-title">Introduction</h3>' +
+            '<p class="doc-p">Specific heat is a key property of thermal physics. Water resists sudden temperature swings better than most metals.</p>' +
+            '<h3 class="doc-sec-title">Core Explanation</h3>' +
+            '<p class="doc-p">When a warm spoon enters cool soup, thermal energy moves because the molecules collide and transfer kinetic energy until both reach the same average temperature. Once both reach equilibrium, net heat transfer stops.</p>' +
+            '<h3 class="doc-sec-title">Check for Understanding</h3>' +
+            '<p class="doc-p" style="margin-bottom:4px;">Why does 1 kg of copper warm faster than 1 kg of water given equal heat?</p>' +
+            '<ul class="choices-list">' +
+              "<li><strong>A)</strong> Copper has a lower specific heat.</li>" +
+              "<li><strong>B)</strong> Copper has a higher specific heat.</li>" +
+              "<li><strong>C)</strong> Copper absorbs less heat overall.</li>" +
+              "<li><strong>D)</strong> Copper contains fewer particles.</li>" +
+            "</ul>" +
+            '<div class="after-summary">' +
+              "<h3>What changed from Before → After</h3>" +
+              "<ul>" +
+                "<li><strong>General:</strong> Cut promotional adjectives and throat-clearing filler.</li>" +
+                "<li><strong>Instructional:</strong> Removed anthropomorphism and fixed the conservation-of-energy wording.</li>" +
+                "<li><strong>Assessment:</strong> Balanced choice lengths and replaced \"None of the above\" with a diagnostic distractor.</li>" +
+              "</ul>" +
+            "</div>";
+          return;
+        }
+
+        sheet.innerHTML =
+          '<p class="lesson-kicker">Lesson 2 · Before (Annotated AI Draft)</p>' +
+          '<h2 class="lesson-title">Specific Heat &amp; Thermal Equilibrium</h2>' +
+          '<h3 class="doc-sec-title">Introduction</h3>' +
+          '<p class="doc-p">Specific heat is an ' + renderSpan("g1") + ' of thermal physics. In simple terms, ' + renderSpan("g2") + ' water resists sudden temperature swings better than most metals.</p>' +
+          '<h3 class="doc-sec-title">Core Explanation</h3>' +
+          '<p class="doc-p">When a warm spoon enters cool soup, thermal energy moves because the molecules ' + renderSpan("i1") + '. Once both reach equilibrium, ' + renderSpan("i2") + '.</p>' +
+          '<h3 class="doc-sec-title">Check for Understanding</h3>' +
+          '<p class="doc-p" style="margin-bottom:4px;">Why does copper warm faster than water?</p>' +
+          '<ul class="choices-list">' +
+            "<li><strong>A)</strong> " + renderSpan("a1") + "</li>" +
+            "<li><strong>B)</strong> Because it is shiny</li>" +
+            "<li><strong>C)</strong> Because it is heavy</li>" +
+            "<li><strong>D)</strong> " + renderSpan("a2") + "</li>" +
+          "</ul>";
+
+        sheet.querySelectorAll("[data-pick]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            selectedId = b.dataset.pick;
+            renderAll();
+          });
+        });
+      }
+
+      function renderInspector() {
+        var area = document.getElementById("detail-area");
+        var idxList = document.getElementById("flag-index");
+        var heading = document.getElementById("inspector-heading");
+
+        if (mode === "after") {
+          heading.textContent = "Clean Revision Summary";
+          area.innerHTML = '<div class="detail-box is-fixed"><div class="d-part">All 3 codebook parts</div><div class="d-type">6 of 6 errors resolved</div><p class="d-reason" style="margin:0;">Switch back to <strong>Before</strong> to inspect individual codebook highlights and apply fixes one by one.</p></div>';
+          idxList.innerHTML = "";
+          return;
+        }
+
+        heading.textContent = "What’s wrong here";
+        var vis = getVisibleIds();
+        if (vis.indexOf(selectedId) === -1) selectedId = vis[0];
+        var iss = ISSUES[selectedId];
+        var isDone = !!fixed[iss.id];
+
+        area.innerHTML =
+          '<div class="detail-box part-' + iss.part + (isDone ? " is-fixed" : "") + '">' +
+            '<div class="d-part">' + esc(iss.partLabel) + " codebook</div>" +
+            '<div class="d-type">' + esc(iss.type) + "</div>" +
+            '<p class="d-impact">Learning impact: ' + esc(iss.impact) + "</p>" +
+            '<p class="d-reason">' + esc(iss.reason) + "</p>" +
+            '<div class="d-fix"><strong>Suggested fix:</strong> ' + esc(iss.fixDesc) + "</div>" +
+            (isDone
+              ? '<span class="fixed-label">✓ Fix applied in lesson excerpt</span>'
+              : '<button type="button" class="btn-apply" id="apply-fix-btn">Apply fix to draft</button>') +
+          "</div>";
+
+        var applyBtn = document.getElementById("apply-fix-btn");
+        if (applyBtn) {
+          applyBtn.addEventListener("click", function () {
+            fixed[iss.id] = true;
+            renderAll();
+          });
+        }
+
+        idxList.innerHTML = vis.map(function (id) {
+          var item = ISSUES[id];
+          var mark = fixed[id] ? "✓ Fixed" : item.partLabel;
+          return '<li><button type="button" class="' + (id === selectedId ? "is-selected" : "") + '" data-jump="' + id + '">' +
+            "<span>" + esc(item.type) + "</span>" +
+            '<span style="font-size:10.5px;color:' + (fixed[id] ? "#15803d" : "#525e66") + ';white-space:nowrap;">' + esc(mark) + "</span>" +
+          "</button></li>";
+        }).join("");
+
+        idxList.querySelectorAll("[data-jump]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            selectedId = b.dataset.jump;
+            renderAll();
+          });
+        });
+      }
+
+      function renderAll() {
+        document.getElementById("mode-before").classList.toggle("is-active", mode === "before");
+        document.getElementById("mode-after").classList.toggle("is-active", mode === "after");
+
+        var isAfter = (mode === "after");
+        document.getElementById("layer-bar").setAttribute("aria-disabled", String(isAfter));
+        document.querySelectorAll("[data-layer]").forEach(function (b) {
+          b.classList.toggle("is-active", b.dataset.layer === layer);
+          b.disabled = isAfter;
+        });
+
+        var doneCount = Object.keys(fixed).length;
+        document.getElementById("fix-count").textContent = (mode === "after" ? "Clean revision shown · " : "") + doneCount + " of " + ORDER.length + " issues fixed";
+
+        renderLesson();
+        renderInspector();
+      }
+
+      document.getElementById("mode-before").addEventListener("click", function () { mode = "before"; renderAll(); });
+      document.getElementById("mode-after").addEventListener("click", function () { mode = "after"; renderAll(); });
+      document.querySelectorAll("[data-layer]").forEach(function (b) {
+        b.addEventListener("click", function () { layer = b.dataset.layer; renderAll(); });
+      });
+      document.getElementById("reset-btn").addEventListener("click", function () {
+        fixed = {}; mode = "before"; layer = "all"; selectedId = "g1"; renderAll();
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
