@@ -10,7 +10,8 @@
   <meta property="og:image" content="https://wan-yuu.github.io/portfolio/img/shot-quiz.jpg">
   <link rel="icon" href="img/favicon.png">
   <script>try{document.documentElement.className=localStorage.getItem("view")||""}catch(e){}</script>
-  <link rel="stylesheet" href="style.css?v=bc63a73e">
+  <noscript><style>.side .nv-p,.acc{display:block!important}</style></noscript>
+  <link rel="stylesheet" href="style.css?v=ce89fd99">
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
@@ -20,33 +21,36 @@
       <p class="banner-sub">Science educator. AI content workflows &amp; automations. Bulacan, Philippines.</p>
     </header>
     <div class="latest"><p><b>Latest:</b> <a href="adaptive-reflow.html">1st place, Inclusive Learning Design Hackathon</a> (Dec 2026) &nbsp;★&nbsp; open to remote roles</p>
-      <div class="acc" role="group" aria-label="Reading options"><span>Text size</span><button type="button" data-z="" aria-label="Normal text">A</button><button type="button" data-z="z1" aria-label="Large text">A</button><button type="button" data-z="z2" aria-label="Largest text">A</button><button type="button" data-c="sp">More spacing</button><button type="button" data-c="hc">High contrast</button></div>
+      <button type="button" class="acc-t" aria-expanded="false" aria-controls="reading">Reading options</button>
+      <div class="acc" id="reading" role="group" aria-label="Reading options"><span>Text size</span><button type="button" data-z="" aria-label="Normal text">A</button><button type="button" data-z="z1" aria-label="Large text">A</button><button type="button" data-z="z2" aria-label="Largest text">A</button><button type="button" data-c="sp">More spacing</button><button type="button" data-c="hc">High contrast</button></div>
     </div>
     <div class="wrap">
       <nav class="side" aria-label="Main">
-        <h2>Navigation</h2>
-        <ul>
-          <li><a href="index.html">» Home</a></li>
-          <li><a href="resume.html">» Résumé</a></li>
-          <li><a href="skills.html">» Skills</a></li>
+        <ul class="nv">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="resume.html">Résumé</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li class="nv-t"><button type="button" aria-expanded="false" aria-controls="projects" class=in>Projects</button></li>
         </ul>
-        <h2>Browse by</h2>
-        <ul>
-          <li><a href="ai.html">» AI &amp; Automation</a></li>
-          <li><a href="curriculum.html">» Curriculum &amp; Assessment</a></li>
-          <li><a href="instructional-design.html">» Instructional Design</a></li>
-        </ul>
-        <h2>Projects</h2>
-        <ul>
-          <li><a href="lesson-builder.html">» Lesson Builder</a></li>
-          <li><a href="quiz-manager.html" aria-current="page">» Quiz Manager</a></li>
-          <li><a href="adaptive-reflow.html">» Adaptive Reflow</a></li>
-          <li><a href="curriculum-audit.html">» Curriculum Audit</a></li>
-          <li><a href="writing-review.html">» Writing Review</a></li>
-          <li><a href="science-diagrams.html">» Science Diagram Skill</a></li>
-          <li><a href="science-simulations.html">» Simulations</a></li>
-          <li><a href="science-notebook.html">» Science Notebook</a></li>
-        </ul>
+        <div class="nv-p" id="projects">
+          <h2><a href="ai.html">AI &amp; Automation</a></h2>
+          <ul>
+            <li><a href="lesson-builder.html">Lesson Builder</a></li>
+            <li><a href="quiz-manager.html" aria-current="page">Quiz Manager</a></li>
+            <li><a href="science-diagrams.html">Science Diagram Skill</a></li>
+          </ul>
+          <h2><a href="curriculum.html">Curriculum &amp; Assessment</a></h2>
+          <ul>
+            <li><a href="curriculum-audit.html">Curriculum Audit</a></li>
+            <li><a href="writing-review.html">Writing Review</a></li>
+          </ul>
+          <h2><a href="instructional-design.html">Instructional Design</a></h2>
+          <ul>
+            <li><a href="science-notebook.html">Science Notebook</a></li>
+            <li><a href="adaptive-reflow.html">Adaptive Reflow</a></li>
+            <li><a href="science-simulations.html">Simulations</a></li>
+          </ul>
+        </div>
         <div class="odo">Files audited<b>001420</b></div>
         <div class="b88s">
           <div class="b88 b1">LET RANK 1 NCR<span>4th overall</span></div>
@@ -107,7 +111,7 @@
     </div>
     <footer class="foot"><span>Last updated: December 2026</span><span>Email me: <a href="mailto:ivanhubert.juan@gmail.com">ivanhubert.juan@gmail.com</a> or find me on <a href="https://www.linkedin.com/in/ivan-hubert-juan/">LinkedIn</a></span></footer>
   </div>
-  <script src="site.js?v=61abdc00"></script>
+  <script src="site.js?v=34662b80"></script>
   <script src="quiz-demo.js?v=104b33c8"></script>
 </body>
 </html>

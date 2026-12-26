@@ -9,6 +9,10 @@
     try{localStorage.setItem("view",H.className)}catch(e){}
     marks();dispatchEvent(new Event("resize"));
   })});marks();
+  /* phone menu and reading options fold out */
+  [].forEach.call(document.querySelectorAll(".nv-t button,.acc-t"),function(b){var p=document.getElementById(b.getAttribute("aria-controls"));
+    b.addEventListener("click",function(){b.setAttribute("aria-expanded",p.classList.toggle("open"))})});
+  if(/\b(z1|z2|sp|hc)\b/.test(H.className)){var ab=document.querySelector(".acc-t");if(ab)ab.click()}
   function Z(){var s=document.querySelector(".shell");return s.currentCSSZoom||+getComputedStyle(s).zoom||1}
   var v=document.querySelector(".view");
   if(v){
