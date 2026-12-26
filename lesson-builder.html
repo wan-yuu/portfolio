@@ -30,6 +30,12 @@
           <li><a href="resume.html">» Résumé</a></li>
           <li><a href="skills.html">» Skills</a></li>
         </ul>
+        <h2>Browse by</h2>
+        <ul>
+          <li><a href="ai.html">» AI &amp; Automation</a></li>
+          <li><a href="curriculum.html">» Curriculum &amp; Assessment</a></li>
+          <li><a href="instructional-design.html">» Instructional Design</a></li>
+        </ul>
         <h2>Projects</h2>
         <ul>
           <li><a href="lesson-builder.html" aria-current="page">» Lesson Builder</a></li>
@@ -39,6 +45,7 @@
           <li><a href="writing-review.html">» Writing Review</a></li>
           <li><a href="science-diagrams.html">» Science Diagrams</a></li>
           <li><a href="science-simulations.html">» Simulations</a></li>
+          <li><a href="science-notebook.html">» Science Notebook</a></li>
         </ul>
         <div class="odo">Files audited<b>001420</b></div>
         <div class="b88s">
@@ -71,16 +78,35 @@
         </section>
 
         <h2>Try it</h2>
+        <p>Five lessons are waiting in the sheet. Build one and you get a student guide, a teacher guide, slides and a quiz. Then delete an answer and see if it lets you build again.</p>
         <section class="win lb" id="lb" aria-label="Lesson Builder">
-          <p class="win-t">Lesson Builder: Specific Heat</p>
+          <p class="win-t">Lesson Builder</p>
           <div class="well">
-            <div class="lb-sheet"><div class="h"></div><div class="h">Section</div><div class="h c4">Check</div><div class="h c3">What was pasted in</div></div>
+            <div class="lx-grid raw" role="group" aria-label="Lesson sheet"></div>
+            <div class="lx-ed"><div class="lx-ref" aria-hidden="true"></div><textarea spellcheck="false"></textarea></div>
             <p class="lb-tell" role="status"></p>
           </div>
-          <div class="lb-go"><button type="button" class="btn main" data-go>Build</button><button type="button" class="btn" data-break>Delete an answer</button><button type="button" class="btn" data-reset>Start over</button></div>
+          <div class="lb-go"><button type="button" class="btn main" data-go>Build row 1</button><button type="button" class="btn" data-all>Build all five</button><button type="button" class="btn" data-break>Delete an answer</button><button type="button" class="btn" data-reset>Start over</button></div>
           <div class="lb-tabs" role="tablist" aria-label="Files"><button type="button" role="tab"><img class="px" src="img/student.png" alt="">Student guide</button><button type="button" role="tab"><img class="px" src="img/teacher.png" alt="">Teacher guide</button><button type="button" role="tab"><img class="px" src="img/slides.png" alt="">Slide deck</button><button type="button" role="tab"><img class="px" src="img/quiz.png" alt="">Quiz sheet</button></div>
           <div class="lb-doc" role="tabpanel" tabindex="0" aria-label="File"></div>
         </section>
+        <p>I cut these down to two cells each so they’re easy to read here. The real sheet takes nine sections per lesson.</p>
+
+        <div class="write">
+        <h2>Why I built it this way</h2>
+        <h3>The problem</h3>
+        <p>One lesson is four files that have to agree with each other. Writing it was only part of the job. The rest was copying text into templates, fixing the formatting, typing image credits, and making sure a change in one file made it into the other three.</p>
+        <h3>Write it once</h3>
+        <p>Each section gets pasted in one place, and all four files are built from it. The student guide drops the answers, the teacher guide keeps them, and the slides show only the questions. If I fix a number, I fix it in the sheet and build again.</p>
+        <h3>Stop before a bad file gets made</h3>
+        <p>A missing answer is easy to spot in a sheet and easy to miss on page six of a teacher guide. So the check runs first. If something’s missing, nothing gets built, and the message says which row and what to fix.</p>
+        <h3>Hide the parts that break</h3>
+        <p>Teammates only see the sheet they paste into. The templates and formulas sit in a separate workbook, so nobody can knock one out while adding a lesson.</p>
+        <h3>Leave the judgment to a person</h3>
+        <p>The tool can tell that an answer is missing. It can’t tell that an answer is wrong. A science specialist reviews the draft before it goes in, and someone checks the finished files before the lesson is marked done.</p>
+        <h3>What changed</h3>
+        <p>A lesson used to take me more than 8 hours. Now it takes about 4, and the time I saved came out of copying, formatting and image credits.</p>
+        </div>
 
         <h2>What came of it</h2>
         <table class="facts">
@@ -93,6 +119,9 @@
     <footer class="foot"><span>Last updated: December 2026</span><span>Email me: <a href="mailto:ivanhubert.juan@gmail.com">ivanhubert.juan@gmail.com</a> or find me on <a href="https://www.linkedin.com/in/ivan-hubert-juan/">LinkedIn</a></span></footer>
   </div>
   <script src="site.js"></script>
+  <script src="lessons.js"></script>
   <script src="lesson-demo.js"></script>
+  <script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],packages:{"[+]":["mhchem"]}},svg:{fontCache:"none"},options:{enableMenu:false,ignoreHtmlClass:"raw"},startup:{typeset:false,ready:function(){MathJax.startup.defaultReady();MathJax.startup.promise.then(function(){window.lbMath&&window.lbMath()})}}}</script>
+  <script src="mathjax/tex-svg-full.js" async></script>
 </body>
 </html>

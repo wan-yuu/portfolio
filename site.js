@@ -13,7 +13,7 @@
   var v=document.querySelector(".view");
   if(v){
     var big=v.querySelector("img"),t=v.querySelector(".view-cap b"),l=v.querySelector(".view-cap span"),go=v.querySelector(".btn"),
-        s=v.querySelector(".stat span"),n=v.querySelector(".stat span+span"),tiles=[].slice.call(document.querySelectorAll(".tiles a"));
+        s=v.querySelector(".stat span"),n=v.querySelector(".stat span+span"),tiles=[].slice.call(document.querySelectorAll(".tiles a[data-line]"));
     var show=function(a){
       var im=a.querySelector("img");
       big.src=im.src;big.alt=a.dataset.alt;t.textContent=a.querySelector("strong").firstChild.textContent;
