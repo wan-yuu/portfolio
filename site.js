@@ -91,4 +91,12 @@
     if(k==="src"){if(fr.getAttribute("src")!==b.dataset.src)fr.src=b.dataset.src;var o=document.getElementById(fr.id+"-open");if(o)o.href=b.dataset.src;var t=document.getElementById(fr.id+"-t");if(t)t.textContent=b.textContent}
     else fr.style.width=b.dataset.w;
   })});
+
+  /* Storyline module: keep its full size inside, scale the whole thing to fit */
+  [].forEach.call(document.querySelectorAll("iframe.sl"),function(fr){
+    var box=fr.parentNode,W=760,H=664;
+    function size(){if(!box.clientWidth)return;var z=Z(),k=Math.min(box.clientWidth/W,(innerHeight/z-84)/H);k=Math.max(k,.45);
+      fr.style.transform="scale("+k+")";fr.style.left=Math.max(0,(box.clientWidth-W*k)/2)+"px";box.style.height=matchMedia("(max-width:760px)").matches?"":Math.ceil(H*k)+4+"px"}
+    size();addEventListener("resize",size);addEventListener("load",size);
+  });
 })();
