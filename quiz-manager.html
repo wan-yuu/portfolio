@@ -10,7 +10,7 @@
   <meta property="og:image" content="https://wan-yuu.github.io/portfolio/img/shot-quiz.jpg">
   <link rel="icon" href="img/favicon.png">
   <script>try{document.documentElement.className=localStorage.getItem("view")||""}catch(e){}</script>
-  <link rel="stylesheet" href="style.css?v=6660375f">
+  <link rel="stylesheet" href="style.css?v=bc63a73e">
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
@@ -75,20 +75,39 @@
           <div class="ctl"><button type="button" class="btn" data-play>Play</button><div class="bar b4" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
         </section>
         <h2>Try it</h2>
-        <section class="win" id="qm" aria-label="Quiz Manager">
-          <p class="win-t">Quiz Manager: Specific Heat</p>
-          <div class="qm-steps"><button type="button" class="btn">1. Load the quiz</button><button type="button" class="btn">2. Pull it out</button><button type="button" class="btn">3. Put the fix back</button></div>
+        <p>The course site below is made up. The steps are the ones I use: upload the quizzes, pull out the questions people reported, and put the fixes back.</p>
+        <section class="win qz" id="qz" aria-label="Quiz Manager">
+          <p class="win-t">Quiz Manager on a practice course</p>
           <p class="lb-tell" role="status"></p>
-          <div class="qm"><div data-l></div><div data-r></div></div>
+          <div class="qz-w">
+            <div class="qz-m"><div class="qz-v" role="group" aria-label="Window"><button type="button" data-v="site">Course site</button><button type="button" data-v="word">Word file</button></div><div class="qz-l"></div></div>
+            <div class="qz-p"><h3>Quiz Manager</h3>
+              <div class="qz-t"><div><small>Create new</small><div class="rw"><button type="button" data-t="upload">Upload new</button></div></div><div><small>Fix existing</small><div class="rw"><button type="button" data-t="export">Export</button><span aria-hidden="true">→</span><button type="button" data-t="apply">Apply fixes</button></div></div></div>
+              <div class="qz-b"></div></div>
+          </div>
           <div class="lb-go"><button type="button" class="btn" data-reset>Start over</button></div>
         </section>
+        <p>To see it refuse a bad file, delete a <b>[correct]</b> tag or a question’s link in the Word file, then load it.</p>
+
+        <div class="write">
+        <h2>Why I built it this way</h2>
+        <h3>New and existing stay apart</h3>
+        <p>Creating a question and fixing one are different jobs with different risks, so they get separate buttons. A file full of fixes can’t be uploaded as new questions by mistake.</p>
+        <h3>The link is the match</h3>
+        <p>Every exported question keeps a link to where it came from. The wording can change completely and the fix still lands in the right place. If the link is gone, the tool stops and says so.</p>
+        <h3>People keep their own tools</h3>
+        <p>Fixes are written in Word or Google Docs. Anyone who’d rather use AI can copy the formatting rules into ChatGPT, Gemini or Claude and get back a file that still loads.</p>
+        <h3>You see it before it’s saved</h3>
+        <p>The preview shows the old and new text for each field. Then the fix is filled in and marked on the page, and it waits for you to press Save.</p>
+        </div>
+
         <h2>What came of it</h2>
-        <table class="facts t"><tr><th scope="row">4</th><td>question types, with pictures, tables and equations kept in place.</td></tr><tr><th scope="row">513 KB</th><td>in the browser you already have open, on Windows or Mac. The desktop app is 102 MB.</td></tr><tr><th scope="row">0</th><td>fixes saved behind your back. It fills and highlights, and you press Save.</td></tr></table>
+        <table class="facts t"><tr><th scope="row">4</th><td>question types, with pictures, tables and equations kept in place.</td></tr><tr><th scope="row">513 KB</th><td>in the browser you already have open, on Windows or Mac. The desktop app is 102 MB.</td></tr><tr><th scope="row">0</th><td>fixes saved without asking. It fills in and marks the change, and you press Save.</td></tr></table>
       </main>
     </div>
     <footer class="foot"><span>Last updated: December 2026</span><span>Email me: <a href="mailto:ivanhubert.juan@gmail.com">ivanhubert.juan@gmail.com</a> or find me on <a href="https://www.linkedin.com/in/ivan-hubert-juan/">LinkedIn</a></span></footer>
   </div>
   <script src="site.js?v=61abdc00"></script>
-  <script src="quiz-demo.js?v=1"></script>
+  <script src="quiz-demo.js?v=104b33c8"></script>
 </body>
 </html>
