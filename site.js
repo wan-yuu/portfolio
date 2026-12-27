@@ -109,7 +109,7 @@
     function size(){if(!box.clientWidth)return;var z=Z(),k=Math.min(box.clientWidth/W,(innerHeight/z-84)/H);k=Math.max(k,.45);
       fr.style.transform="scale("+k+")";fr.style.left=(Math.max(0,(box.clientWidth-W*k)/2)-X*k)+"px";fr.style.top=-Y*k+"px";
       fr.style.clipPath=X||Y?"inset("+Y+"px "+(FW-X-W)+"px "+(FH-Y-H)+"px "+X+"px)":"";
-      box.style.height=matchMedia("(max-width:760px)").matches?"":Math.ceil(H*k)+4+"px"}
+      box.style.height=matchMedia("(max-width:760px)").matches&&!fr.closest(".play")?"":Math.ceil(H*k)+4+"px"}
     /* keep the frame blank until it is cropped, so the full player never shows first */
     function show(){fr.style.visibility=""}
     if(btns.length){fr.style.visibility="hidden";fr.addEventListener("load",function(){setTimeout(show,4000)})}
