@@ -243,6 +243,9 @@ section[data-panel=graph]{height:auto!important;min-height:0!important}
 .sx-readout-num{background:#0b1524;color:#7CFFB2;padding:.35rem .55rem;gap:.4rem}.sx-readout-num strong{font-weight:bold}.sx-readout-num span{color:#C9D4E6;font-size:.9rem}
 .sx-gauge{border:0;border-top:1px solid #C4C0B6;height:8px;background:#fff}.sx-gauge i{background:#000080}
 .sx-swatch--ring{border-color:#2E9E62;background:#0b1524}#pv-leg-trial .sx-swatch{background:#FF7AA8;border:0}
+/* burst notice */
+.gl-burst{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(18rem,80%);box-sizing:border-box;padding:.7rem 1rem .85rem;background:#fff;border:2px solid #E03131;color:#B00000;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.2rem;font-size:.85rem}
+.gl-burst[hidden]{display:none}.gl-burst strong{font-size:1.1rem}.gl-burst .sx-btn{margin-top:.5rem}
 select.sx-btn{border:1px solid #000;padding:0 .4rem}
 @media (max-width:900px){.sx-main > .sx-row > .sx-panel--stage .sx-stage{height:250px}}
 @media (max-width:600px){.sx-main > .sx-row > .sx-panel--stage .sx-stage{height:200px}.gl-top{flex-wrap:wrap}.gl-fig .sx-graph{height:200px}}
@@ -333,7 +336,7 @@ select.sx-btn{border:1px solid #000;padding:0 .4rem}
     <!-- STAGE -->
     <section class="sx-card sx-panel--stage" aria-labelledby="stage-h" style="flex: 2 1 28rem;">
       <div class="gl-top"><div><h2 class="sx-h2" id="stage-h">Sealed cylinder</h2><p>Drag the piston or heat the gas, and watch what the pressure does. The cylinder bursts at 160 atm.</p></div><div id="pv-transport"></div></div>
-      <figure class="gl-fig"><figcaption>Inside the cylinder</figcaption><div class="sx-stage"><canvas id="pv-stage" role="img" aria-label="Gas particles inside a sealed cylinder with a movable piston, a thermometer, and a burner underneath."></canvas></div></figure>
+      <figure class="gl-fig"><figcaption>Inside the cylinder</figcaption><div class="sx-stage"><canvas id="pv-stage" role="img" aria-label="Gas particles inside a sealed cylinder with a movable piston, a thermometer, and a burner underneath."></canvas><div class="gl-burst" id="pv-burst" role="alert" hidden><strong>The cylinder burst</strong><span>The pressure went past 160 atm.</span><button type="button" class="sx-btn" id="pv-repair">Reset cylinder</button></div></div></figure>
       <div class="sx-field q2">
         <label class="sx-label" for="pv-v"><span class="sx-label-name">Volume</span><span class="sx-val" id="pv-v-out">2.00 L</span></label>
         <input class="sx-range" id="pv-v" type="range" min="1" max="4" step="0.05" value="2">
@@ -395,7 +398,6 @@ select.sx-btn{border:1px solid #000;padding:0 .4rem}
       <div class="sx-actions">
         <button type="button" class="sx-btn sx-btn--primary" id="pv-record" data-screens="investigate">Record trial</button>
         <button type="button" class="sx-btn sx-btn--secondary" id="pv-clear" data-screens="investigate">Clear data</button>
-        <button type="button" class="sx-btn sx-btn--secondary" id="pv-repair" hidden>Replace cylinder</button>
       </div>
     </section>
   </div>
@@ -768,6 +770,186 @@ select.sx-btn{border:1px solid #000;padding:0 .4rem}
     ctx.closePath();
   }
 
+  /* ---------- 4a. Apparatus art: shaded gradients with a trace of dithering ---------- */
+  var ART = document.createElement('canvas'), ax = ART.getContext('2d'), PATS = {};
+  var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  var RAMP = {
+    steel: ['#161F31', '#2B384F', '#4F607D', '#7E8EAA', '#B4C0D3', '#E3E9F2'],
+    bore: ['#070D18', '#0E192B', '#182841', '#22365A'],
+    blue: ['#131D45', '#263873', '#435DA8', '#7A90CB', '#C3CEEA'],
+    lock: ['#1D2536', '#3C485F', '#626F88', '#8E9AB0', '#C2CAD8'],
+    brass: ['#2C1D0A', '#5E431B', '#96733A', '#C7A668', '#EBD9AC'],
+    ice: ['#3A74B5', '#7DB6EB', '#C6EAFF', '#FFFFFF'],
+    bench: ['#0E1829', '#1B2A44', '#2B3E60', '#48608A'],
+    enamel: ['#A89F86', '#D8D0B8', '#F6F1DF', '#FFFFFF']
+  };
+  var PROF = {
+    round: function (t) { return t < 0.28 ? 0.45 + 0.55 * t / 0.28 : 1 - 0.95 * (t - 0.28) / 0.72; },
+    tube: function (t) { return t < 0.35 ? 0.15 + 0.85 * t / 0.35 : 1 - 0.9 * (t - 0.35) / 0.65; },
+    fall: function (t) { return 1 - t; }
+  };
+  function px(c, x, y, w, h) { ax.fillStyle = c; ax.fillRect(x, y, w, h); }
+  // Fill a box with a dithered gradient; side = true shades left to right
+  function mix(ramp, v) {
+    var k = Math.min(ramp.length - 2, Math.floor(v * (ramp.length - 1))), f = v * (ramp.length - 1) - k;
+    var A = parseInt(ramp[k].slice(1), 16), B = parseInt(ramp[k + 1].slice(1), 16);
+    return 'rgb(' + [16, 8, 0].map(function (b) { var m = A >> b & 255, n = B >> b & 255; return Math.round(m + (n - m) * f); }).join(',') + ')';
+  }
+  function shade(name, prof, x, y, w, h, side) {
+    if (w <= 0 || h <= 0) return;
+    var len = Math.max(1, Math.round((side ? w : h) * 2)), key = name + prof + len + !!side, STEPS = 22;
+    if (!PATS[key]) {
+      var t = document.createElement('canvas'), c = t.getContext('2d');
+      t.width = side ? len : 4; t.height = side ? 4 : len;
+      for (var j = 0; j < t.height; j++) for (var i = 0; i < t.width; i++) {
+        var v = Math.max(0, Math.min(1, PROF[prof](((side ? i : j) + 0.5) / len))) * STEPS;
+        v = Math.floor(v) + (v % 1 > (BAYER[(j % 4) * 4 + i % 4] + 0.5) / 16 ? 1 : 0);
+        c.fillStyle = mix(RAMP[name], Math.min(1, v / STEPS)); c.fillRect(i, j, 1, 1);
+      }
+      PATS[key] = ax.createPattern(t, 'repeat');
+    }
+    ax.save(); ax.translate(x, y); ax.scale(0.5, 0.5); ax.fillStyle = PATS[key]; ax.fillRect(0, 0, w * 2, h * 2); ax.restore();
+  }
+  RAMP.heavy = ['#3F4E6E', '#5D6E91', '#8293B4', '#B0BEDA', '#D3DCEC'];
+  RAMP.light = ['#1C8595', '#2BA9B8', '#5CCBD6', '#A2ECF2', '#DDFCFF'];
+  var BALLS = {};
+  function ball(name, r) {
+    if (BALLS[name]) return BALLS[name];
+    var n = Math.ceil(r * 2) + 1, t = document.createElement('canvas'), c = t.getContext('2d'), m = n / 2, STEPS = 9;
+    t.width = t.height = n;
+    for (var j = 0; j < n; j++) for (var i = 0; i < n; i++) {
+      var dx = i + 0.5 - m, dy = j + 0.5 - m, a = Math.min(1, r + 0.5 - Math.sqrt(dx * dx + dy * dy));
+      if (a <= 0) continue;
+      var v = 1 - Math.sqrt(Math.pow(dx + r * 0.35, 2) + Math.pow(dy + r * 0.4, 2)) / (r * 1.5);
+      v = Math.max(0, Math.min(1, v)) * STEPS;
+      v = Math.floor(v) + (v % 1 > (BAYER[(j % 4) * 4 + i % 4] + 0.5) / 16 ? 1 : 0);
+      c.globalAlpha = a; c.fillStyle = mix(RAMP[name], Math.min(1, v / STEPS)); c.fillRect(i, j, 1, 1);
+    }
+    return BALLS[name] = t;
+  }
+  function disc(c, x, y, r) { ax.fillStyle = c; ax.beginPath(); ax.arc(x, y, r, 0, Math.PI * 2); ax.fill(); }
+  function bolt(x, y) { x += 0.5; y += 0.5; disc('#1B2536', x + 0.2, y + 0.3, 2.3); disc('#7E8EAA', x, y, 1.8); disc('#D5DDE9', x - 0.4, y - 0.5, 0.9); }
+
+  function flame(cx, base, fh, sway) {
+    [['#C8451A', 1], ['#F08A35', 0.74], ['#F9CB68', 0.48], ['#FFF3CF', 0.25]].forEach(function (l) {
+      var H = fh * (0.3 + 0.7 * l[1]), b = 4.3 * l[1], tip = cx + sway * l[1];
+      ax.fillStyle = l[0]; ax.beginPath(); ax.moveTo(cx, base);
+      ax.bezierCurveTo(cx - b * 1.5, base, cx - b * 0.9, base - H * 0.55, tip, base - H);
+      ax.bezierCurveTo(cx + b * 0.9, base - H * 0.55, cx + b * 1.5, base, cx, base); ax.fill();
+    });
+    ax.globalAlpha = 0.7; px('#5B8FD6', cx - 2.5, base - 0.8, 5, 0.8); ax.globalAlpha = 1;
+  }
+
+  function drawApparatus(ctx, w, h, g) {
+    var W = Math.ceil(w / 2), H = Math.ceil(h / 2);
+    if (ART.width !== W * 2 || ART.height !== H * 2) { ART.width = W * 2; ART.height = H * 2; PATS = {}; }
+    ax.setTransform(2, 0, 0, 2, 0, 0); ax.clearRect(0, 0, W, H);
+    var x0 = Math.round(g.x0 / 2), x1 = Math.round(g.x1 / 2), y0 = Math.round(g.y0 / 2), y1 = Math.round(g.y1 / 2);
+    var p = Math.round(g.px) / 2, my = Math.round((y0 + y1) / 2), wall = 6, bench = H - 4, i;
+    var locked = s.lock === 'V' || s.lock === 'P';
+
+    // Bench and the two stands that carry the cylinder
+    shade('bench', 'fall', 0, bench, W, 4);
+    [x0 - 5, x1 - 16].forEach(function (sx) {
+      shade('steel', 'tube', sx, y1 + wall, 7, bench - y1 - wall, true);
+      shade('steel', 'fall', sx - 4, bench - 3, 15, 3);
+    });
+
+    // Empty bore behind the piston
+    shade('bore', 'round', p, y0, x1 - p, y1 - y0);
+
+    // Burner: brass head with ports, stem and foot
+    var bx = Math.round((x0 + p) / 2), bw = Math.round(Math.min(110, Math.max(60, (g.px - g.x0) * 0.7)) / 2);
+    var bl = bx - (bw >> 1), by = Math.min(bench - 6, y1 + wall + 16), n = 5;
+    shade('brass', 'tube', bx - 4, by + 4, 8, bench - by - 4, true);
+    shade('brass', 'fall', bx - 12, bench - 2, 24, 2);
+    shade('brass', 'round', bl, by, bw, 4);
+    for (i = 1; i <= n; i++) px('#2E1B05', bl + Math.round(i * bw / (n + 1)) - 2, by, 4, 1);
+
+    // Cylinder walls, cut away to show the gas
+    shade('steel', 'round', x0 - 4, y0 - wall, x1 - x0 + 4, wall);
+    shade('steel', 'round', x0 - 4, y1, x1 - x0 + 4, wall);
+    px('#0A101D', x0, y0 - 1, x1 - x0, 1);
+    px('#0A101D', x0, y1, x1 - x0, 1);
+
+    // Heat or frost on the lower wall, above the burner
+    if (!s.ruptured && Math.abs(s.heat) > 0.05) {
+      var hot = s.heat > 0, amt = Math.min(1, Math.abs(s.heat));
+      if (hot) {
+        var glow = ax.createLinearGradient(bl - 8, 0, bl + bw + 8, 0);
+        glow.addColorStop(0, 'rgba(232,92,32,0)'); glow.addColorStop(0.5, 'rgba(240,104,36,' + (0.85 * amt) + ')'); glow.addColorStop(1, 'rgba(232,92,32,0)');
+        px(glow, Math.max(x0, bl - 8), y1 + 1, bx + (bw >> 1) + 8 - Math.max(x0, bl - 8), wall - 1);
+      } else for (var yy = 2; yy < wall * 2 + 2; yy++) for (var xx = Math.max(x0, bl - 6) * 2; xx < (bl + bw + 6) * 2; xx++) {
+        var lv = amt * (1 - Math.pow(Math.abs(xx / 2 - bx) / (bw / 2 + 7), 2)) * (0.25 + 0.6 * yy / (wall * 2));
+        if (lv > (BAYER[(yy % 4) * 4 + (xx & 3)] + 0.5) / 16) px(yy > 7 ? '#F2FAFF' : '#BFDDF2', xx / 2, y1 + yy / 2, 0.5, 0.5);
+      }
+      if (hot) {
+        var beat = performance.now() / 130;
+        for (i = 1; i <= n; i++) flame(bl + Math.round(i * bw / (n + 1)), by, (by - y1 - wall - 1) * (0.45 + 0.5 * amt) + Math.sin(beat * 1.7 + i * 2.1) * 1.1, Math.sin(beat + i * 1.3) * 0.9);
+      } else {
+        var nc = 4, cw = Math.floor(bw / nc), ch = Math.max(2, Math.round((by - y1 - wall) * amt));
+        for (i = 0; i < nc; i++) {
+          var cx = bl + i * cw + 1;
+          shade('ice', 'fall', cx, by - ch, cw - 2, ch);
+          px('#5E93C6', cx + cw - 2.5, by - ch, 0.5, ch); px('#FFFFFF', cx, by - ch, cw - 2.5, 0.5);
+          if (ch > 5) px('#FFFFFF', cx + 1.5, by - ch + 2, 0.5, 4);
+        }
+      }
+    }
+
+    // Flange at the open end
+    shade('steel', 'round', x1 - 6, y0 - wall - 3, 6, wall + 3);
+    shade('steel', 'round', x1 - 6, y1, 6, wall + 3);
+
+    // End cap, or what is left of it
+    var ct = y0 - wall - 3, cb = y1 + wall + 3;
+    if (!s.ruptured) {
+      shade('steel', 'round', x0 - 9, ct, 9, cb - ct);
+      px('#161F31', x0 - 0.5, y0, 0.5, y1 - y0); px('#B4C0D3', x0 - 9, ct, 0.5, cb - ct);
+      bolt(x0 - 5, ct + 3); bolt(x0 - 5, my - 1); bolt(x0 - 5, cb - 4);
+    } else {
+      shade('steel', 'round', x0 - 9, ct, 9, wall + 6);
+      shade('steel', 'round', x0 - 9, y1 - 3, 9, wall + 6);
+      [[y0 + 3, 1], [y1 - 3, -1]].forEach(function (e) {
+        ax.fillStyle = '#7E8EAA'; ax.strokeStyle = '#D5DDE9'; ax.lineWidth = 0.5; ax.beginPath(); ax.moveTo(x0 - 9, e[0]);
+        [5, 2, 6, 3, 7, 2, 4].forEach(function (d, k) { ax.lineTo(x0 - 9 + k * 1.5, e[0] + e[1] * d); });
+        ax.lineTo(x0, e[0]); ax.fill(); ax.stroke();
+      });
+      bolt(x0 - 5, ct + 3); bolt(x0 - 5, cb - 4);
+    }
+
+    // Piston rod, hub and head
+    var hw = Math.round(g.pw / 2) + 6, pal = locked ? 'lock' : 'blue';
+    shade('steel', 'round', p + hw, my - 5, W - p - hw, 10);
+    shade('steel', 'round', p + hw, my - 9, 5, 18);
+    shade(pal, 'round', p, y0, hw, y1 - y0);
+    px(RAMP[pal][3], p, y0, 0.5, y1 - y0); px(RAMP[pal][0], p + hw - 0.5, y0, 0.5, y1 - y0);
+    [3, 6].forEach(function (d) { px('#10182C', p + d, y0, 1, y1 - y0); px(RAMP[pal][2], p + d + 1, y0, 0.5, y1 - y0); });
+    if (!locked) for (i = -1; i <= 1; i++) { px('#E3E9F6', p + 8.5, my + i * 3, hw - 10, 0.5); px(RAMP[pal][0], p + 8.5, my + i * 3 + 0.5, hw - 10, 0.5); }
+
+    // Thermometer on an enamel plate, with a probe into the end cap
+    var tx = x0 - 18, t0 = y0 + 3, t1 = y1 - 9;
+    if (!s.ruptured) shade('brass', 'round', tx + 3, t1 + 3, x0 - 9 - tx - 3, 4);
+    shade('enamel', 'fall', tx - 7, y0 - 4, 14, y1 - y0 + 6, true);
+    px('#6B6350', tx - 7, y1 + 1, 14, 1); px('#6B6350', tx + 6, y0 - 4, 1, y1 - y0 + 6);
+    for (i = 0; i <= 4; i++) px('#3A3324', tx + 2.5, t1 - (t1 - t0) * i / 4 - 0.25, 3, 0.5);
+    var top = t1 - (t1 - t0) * Math.min(1, Math.max(0, s.T / T_MAX)), mx = tx - 0.5;
+    ax.lineCap = 'round';
+    [['#4A5870', 5], ['#EDF3F7', 3.8]].forEach(function (l) { ax.strokeStyle = l[0]; ax.lineWidth = l[1]; ax.beginPath(); ax.moveTo(mx, t0); ax.lineTo(mx, t1 + 4); ax.stroke(); });
+    disc('#4A5870', mx, t1 + 5, 4.1); disc('#C23A22', mx, t1 + 5, 3.4);
+    px('#C23A22', mx - 1, top, 2, t1 + 4 - top); px('#E58A76', mx - 1, top, 0.5, t1 + 3 - top); disc('#F0B5A8', mx - 1.1, t1 + 4, 0.8);
+
+    // Shrapnel
+    if (s.ruptured) s.shards.forEach(function (sh) {
+      ax.save(); ax.translate(sh.x / 2, sh.y / 2); ax.rotate(sh.rot);
+      var sw = sh.w / 2 + 1, sl = sh.len / 2;
+      px('#53678C', -sw / 2, -sl / 2, sw, sl); px('#C5D0E2', -sw / 2, -sl / 2, 1, sl); px('#141E33', sw / 2 - 1, -sl / 2, 1, sl);
+      ax.restore();
+    });
+
+    ctx.save(); ctx.drawImage(ART, 0, 0, W * 2, H * 2); ctx.restore();
+  }
+
   function drawStage() {
     var f = SX.fitCanvas(stage), ctx = f.ctx, w = f.w, h = f.h, g = geo(w, h);
     ctx.clearRect(0, 0, w, h);
@@ -782,135 +964,11 @@ select.sx-btn{border:1px solid #000;padding:0 .4rem}
       var hP = Math.max(10, g.y1 - g.y0 - 2 * p.r - 4);
       var cx = g.x0 + p.r + 2 + p.x * wP;
       var cy = g.y0 + p.r + 2 + p.y * hP;
-      ctx.beginPath();
-      ctx.arc(cx, cy, p.r, 0, Math.PI * 2);
-      var gr = ctx.createRadialGradient(cx - p.r * 0.35, cy - p.r * 0.4, p.r * 0.1, cx, cy, p.r);
-      gr.addColorStop(0, p.color === 'q4' ? '#B4C2DD' : '#C9FBFF'); gr.addColorStop(1, p.color === 'q4' ? '#4B5C7E' : '#2BA9B8');
-      ctx.fillStyle = gr; ctx.fill();
+      var b = ball(p.color === 'q4' ? 'heavy' : 'light', p.r);
+      ctx.drawImage(b, Math.round(cx - b.width / 2), Math.round(cy - b.height / 2));
     });
 
-    // Thermal Reservoir (Burner / Cooler) under the cylinder
-    var bx = (g.x0 + g.px) / 2;
-    var bw = Math.min(110, Math.max(60, (g.px - g.x0) * 0.7));
-    var trayY = g.y1 + 18;
-
-    // Burner base and mount
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = C['obj-line'];
-    ctx.fillStyle = C['obj-metal'];
-    roundRect(ctx, bx - bw / 2, trayY, bw, 7, 0);
-    ctx.fill(); ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(bx - bw * 0.3, trayY + 7); ctx.lineTo(bx - bw * 0.3, trayY + 16);
-    ctx.moveTo(bx + bw * 0.3, trayY + 7); ctx.lineTo(bx + bw * 0.3, trayY + 16);
-    ctx.stroke();
-
-    // Heating (Flames) or Cooling (Ice frost)
-    if (!s.ruptured) {
-      if (s.heat > 0.05) {
-        var numFlames = 5;
-        var fStep = bw / (numFlames + 1);
-        var flameMaxH = 14 * Math.min(1.2, s.heat);
-        var time = performance.now() * 0.012;
-        for (var i = 1; i <= numFlames; i++) {
-          var fx = bx - bw / 2 + i * fStep;
-          var fh = flameMaxH + Math.sin(time + i * 1.5) * 4;
-          // Outer flame (q1 orange)
-          ctx.fillStyle = C.q1;
-          ctx.beginPath();
-          ctx.moveTo(fx - 6, trayY);
-          ctx.quadraticCurveTo(fx - 7, trayY - fh * 0.5, fx, trayY - fh);
-          ctx.quadraticCurveTo(fx + 7, trayY - fh * 0.5, fx + 6, trayY);
-          ctx.closePath();
-          ctx.fill();
-          // Inner flame core (bright gold)
-          ctx.fillStyle = C['q1-light'];
-          ctx.beginPath();
-          ctx.moveTo(fx - 3, trayY);
-          ctx.quadraticCurveTo(fx - 3.5, trayY - fh * 0.35, fx, trayY - fh * 0.65);
-          ctx.quadraticCurveTo(fx + 3.5, trayY - fh * 0.35, fx + 3, trayY);
-          ctx.closePath();
-          ctx.fill();
-        }
-      } else if (s.heat < -0.05) {
-        var numCubes = 4;
-        var cStep = (bw - 6) / numCubes;
-        var cubeH = 12 * Math.min(1.2, Math.abs(s.heat));
-        for (var k = 0; k < numCubes; k++) {
-          var cxPos = bx - bw / 2 + 3 + k * cStep;
-          ctx.fillStyle = C['q2-light'];
-          ctx.strokeStyle = C['obj-line'];
-          roundRect(ctx, cxPos, trayY - cubeH, cStep - 3, cubeH, 3);
-          ctx.fill(); ctx.stroke();
-          // Frost glint highlight
-          ctx.strokeStyle = C.surface;
-          ctx.beginPath();
-          ctx.moveTo(cxPos + 2, trayY - cubeH + 3);
-          ctx.lineTo(cxPos + cStep - 6, trayY - cubeH + 3);
-          ctx.stroke();
-        }
-      }
-    }
-
-    // Cylinder Walls (3px thick)
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = C['obj-line'];
-    // Top & bottom horizontal walls
-    ctx.beginPath();
-    ctx.moveTo(g.x1, g.y0); ctx.lineTo(g.x0, g.y0);
-    ctx.moveTo(g.x1, g.y1); ctx.lineTo(g.x0, g.y1);
-    ctx.stroke();
-
-    // Left Cylinder Wall
-    if (!s.ruptured) {
-      ctx.fillStyle = C['obj-metal'];
-      ctx.fillRect(g.x0 - 6, g.y0, 6, g.y1 - g.y0);
-      ctx.beginPath();
-      ctx.moveTo(g.x0, g.y0); ctx.lineTo(g.x0, g.y1);
-      ctx.stroke();
-    } else {
-      // Jagged breached edges at top and bottom welds
-      ctx.fillStyle = C['obj-metal'];
-      ctx.fillRect(g.x0 - 6, g.y0, 6, 18);
-      ctx.fillRect(g.x0 - 6, g.y1 - 18, 6, 18);
-      ctx.beginPath();
-      ctx.moveTo(g.x0, g.y0); ctx.lineTo(g.x0, g.y0 + 12);
-      ctx.lineTo(g.x0 - 5, g.y0 + 15); ctx.lineTo(g.x0 + 2, g.y0 + 19);
-      ctx.moveTo(g.x0, g.y1); ctx.lineTo(g.x0, g.y1 - 12);
-      ctx.lineTo(g.x0 - 5, g.y1 - 15); ctx.lineTo(g.x0 + 2, g.y1 - 19);
-      ctx.stroke();
-    }
-
-    // Movable Piston
-    var my = (g.y0 + g.y1) / 2;
-    roundRect(ctx, g.px + g.pw - 2, my - 7, g.x1 - g.px - g.pw + 6, 14, 0);
-    ctx.fillStyle = C['obj-metal']; ctx.fill(); ctx.stroke();
-    roundRect(ctx, g.px, g.y0 + 2, g.pw, g.y1 - g.y0 - 4, 0);
-    ctx.fillStyle = C.q2;
-    ctx.globalAlpha = (s.lock === 'V' || s.lock === 'P') ? 0.45 : 1;
-    ctx.fill(); ctx.globalAlpha = 1; ctx.stroke();
-    if (s.lock !== 'V' && s.lock !== 'P') {
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
-      for (var j = -1; j <= 1; j++) {
-        ctx.beginPath();
-        ctx.moveTo(g.px + g.pw * 0.3, my + j * 10);
-        ctx.lineTo(g.px + g.pw * 0.7, my + j * 10);
-        ctx.stroke();
-      }
-    }
-
-    // Mounted Cylinder Thermometer on the left side
-    var tx = g.x0 - 24, ty0 = g.y0 + 10, ty1 = g.y1 - 10;
-    ctx.strokeStyle = C['obj-line']; ctx.lineWidth = 2;
-    ctx.fillStyle = C.surface;
-    roundRect(ctx, tx - 5, ty0, 10, ty1 - ty0 + 12, 5);
-    ctx.fill(); ctx.stroke();
-    var fH = (ty1 - ty0) * Math.min(1, Math.max(0, s.T / T_MAX));
-    ctx.fillStyle = C.q1;
-    roundRect(ctx, tx - 2.5, ty1 - fH + 8, 5, fH, 2.5);
-    ctx.fill();
-    ctx.beginPath(); ctx.arc(tx, ty1 + 8, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    drawApparatus(ctx, w, h, g);
 
     // Rupture Shrapnel & Blast Graphics
     if (s.ruptured) {
@@ -925,40 +983,6 @@ select.sx-btn{border:1px solid #000;padding:0 .4rem}
         ctx.restore();
       });
 
-      s.shards.forEach(function (sh) {
-        ctx.save();
-        ctx.translate(sh.x, sh.y);
-        ctx.rotate(sh.rot);
-        ctx.fillStyle = C['obj-metal'];
-        ctx.strokeStyle = C['obj-line'];
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(-sh.w / 2, -sh.len / 2);
-        ctx.lineTo(sh.w / 2, -sh.len / 2 + 2);
-        ctx.lineTo(sh.w / 3, sh.len / 2);
-        ctx.lineTo(-sh.w / 2, sh.len / 2 - 2);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.restore();
-      });
-
-      var rem = SX.rem();
-      var bwBox = Math.min(w * 0.8, 360), bhBox = 56;
-      var bxBox = (w - bwBox) / 2, byBox = g.y0 + 16;
-      ctx.save();
-      ctx.fillStyle = C['bad-bg'];
-      ctx.strokeStyle = C.bad;
-      ctx.lineWidth = 2;
-      roundRect(ctx, bxBox, byBox, bwBox, bhBox, 0);
-      ctx.fill(); ctx.stroke();
-      ctx.font = '800 ' + Math.round(rem * 1.05) + 'px Verdana, "DejaVu Sans", sans-serif';
-      ctx.fillStyle = C['bad-ink'];
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('The cylinder burst', bxBox + bwBox / 2, byBox + 20);
-      ctx.font = '600 ' + Math.round(rem * 0.75) + 'px Verdana, "DejaVu Sans", sans-serif';
-      ctx.fillStyle = C.bad;
-      ctx.fillText('The pressure went past 160 atm.', bxBox + bwBox / 2, byBox + 41);
-      ctx.restore();
     }
   }
 
@@ -1109,7 +1133,7 @@ select.sx-btn{border:1px solid #000;padding:0 .4rem}
     $('pv-mixed').hidden = !(s.rows.length > 1 && ((mixedT && mixedV) || mixedN));
 
     $('pv-record').disabled = (s.rows.length >= MAX_ROWS || s.ruptured);
-    $('pv-repair').hidden = !s.ruptured;
+    if ($('pv-burst').hidden === s.ruptured) $('pv-burst').hidden = !s.ruptured;
 
     if (s.countMode) {
       $('pv-count-btn').disabled = true;
@@ -1398,6 +1422,8 @@ select.sx-btn{border:1px solid #000;padding:0 .4rem}
     s.heat = 0;
     seed();
     renderUI();
+    heatIn.value = 0;
+    vIn.focus({ preventScroll: true });
   });
 
   document.querySelectorAll('[data-lock]').forEach(function (b) {
