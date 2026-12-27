@@ -365,3 +365,5 @@ main h2.tr{border-bottom:1px solid #808080;padding-bottom:4px;margin:30px 0 0}.t
  .acc{display:none}.acc.open{display:flex;padding:2px 0 4px}
  main h2.tr{margin-top:26px}
 }
+.stat [data-sl][hidden]{display:none}.btn:disabled{color:#808080;cursor:default}
+@media(max-width:760px){.stat [data-sl]{display:none}}
