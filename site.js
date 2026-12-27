@@ -98,7 +98,7 @@
 
   /* Storyline module: scale to fit. Where the page can reach into the player, crop to the slide and drive it from the window buttons */
   [].forEach.call(document.querySelectorAll("iframe.sl"),function(fr){
-    var box=fr.parentNode,btns=box.parentNode.querySelectorAll("[data-sl]"),FW=760,FH=664,X=0,Y=0,W=FW,H=FH;
+    var box=fr.parentNode,btns=box.parentNode.querySelectorAll("[data-sl]"),FW=760,FH=664,X=0,Y=0,W=FW,H=FH,ready=false;
     function doc(){try{return fr.contentDocument}catch(e){return null}}
     /* the player's resume prompt, redrawn as a window; its own Yes and No do the work */
     var ask=document.createElement("div");ask.className="sl-ask";ask.hidden=true;
@@ -106,7 +106,9 @@
     if(btns.length)box.appendChild(ask);
     function theirs(i){var d=doc();return d&&d.querySelector('[id$="ResumePromptSlide_btn'+i+'"]')}
     [].forEach.call(ask.querySelectorAll("button"),function(b,i){b.addEventListener("click",function(){var p=theirs(i);if(p)p.click()})});
-    function size(){if(!box.clientWidth)return;var z=Z(),k=Math.min(box.clientWidth/W,(innerHeight/z-84)/H);k=Math.max(k,.45);
+    function size(){if(!box.clientWidth)return;var z=Z(),sh=fr.closest(".play .shell"),rot=sh&&sh.classList.contains("rot"),cmp=sh&&(rot||innerWidth>innerHeight&&innerHeight<500);
+      if(sh&&sh.classList.contains("cmp")!==!!cmp)sh.classList.toggle("cmp",!!cmp);
+      var k=Math.min(box.clientWidth/W,((rot?innerWidth:innerHeight)/z-(cmp?52:84))/H);k=Math.max(k,.45);
       fr.style.transform="scale("+k+")";fr.style.left=(Math.max(0,(box.clientWidth-W*k)/2)-X*k)+"px";fr.style.top=-Y*k+"px";
       fr.style.clipPath=X||Y?"inset("+Y+"px "+(FW-X-W)+"px "+(FH-Y-H)+"px "+X+"px)":"";
       box.style.height=matchMedia("(max-width:760px)").matches&&!fr.closest(".play")?"":Math.ceil(H*k)+4+"px"}
@@ -115,11 +117,13 @@
     if(btns.length){fr.style.visibility="hidden";fr.addEventListener("load",function(){setTimeout(show,4000)})}
     function sync(){var d=doc(),s=d&&d.getElementById("slide"),r=s&&s.getBoundingClientRect();
       if(d&&d.head&&!d.getElementById("sl-css")){var c=d.createElement("style");c.id="sl-css";c.textContent=".cs-ResumePromptSlide{opacity:0!important}";d.head.appendChild(c)}
-      if(btns.length&&r&&r.width&&d.getElementById("next")&&(r.x!==X||r.y!==Y||r.width!==W||r.height!==H)){X=r.x;Y=r.y;W=r.width;H=r.height;size();show()}
+      if(btns.length&&r&&r.width&&d.getElementById("next")&&(r.x!==X||r.y!==Y||r.width!==W||r.height!==H)){X=r.x;Y=r.y;W=r.width;H=r.height;size();ready=true;show()}
       var y=theirs(0);ask.hidden=!(y&&y.getClientRects().length&&d.defaultView.getComputedStyle(y).visibility!=="hidden");
-      [].forEach.call(btns,function(b){var p=X&&ask.hidden&&d&&d.getElementById(b.dataset.sl),on=!!(p&&p.getClientRects().length&&d.defaultView.getComputedStyle(p).visibility!=="hidden");
+      [].forEach.call(btns,function(b){var p=ready&&ask.hidden&&d&&d.getElementById(b.dataset.sl),on=!!(p&&p.getClientRects().length&&d.defaultView.getComputedStyle(p).visibility!=="hidden");
         b.hidden=!on;if(on)b.disabled=p.disabled||/disabled/.test(p.className)})}
     [].forEach.call(btns,function(b){b.addEventListener("click",function(){var d=doc(),p=d&&d.getElementById(b.dataset.sl);if(p)p.click()})});
+    var turn=box.parentNode.querySelector("[data-rot]");
+    if(turn){turn.hidden=!matchMedia("(pointer:coarse)").matches;turn.addEventListener("click",function(){fr.closest(".shell").classList.toggle("rot");size()})}
     size();addEventListener("resize",size);addEventListener("load",size);
     if(btns.length)setInterval(sync,50);
   });
