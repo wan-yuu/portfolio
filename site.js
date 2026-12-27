@@ -127,4 +127,17 @@
     size();addEventListener("resize",size);addEventListener("load",size);
     if(btns.length)setInterval(sync,50);
   });
+  /* switchable simulations: one shared height (the tallest), and no repeat of the name the tab already shows */
+  [].forEach.call(document.querySelectorAll("iframe[data-same]"),function(fr){
+    var box=fr.parentNode,max=0,wide=0;box.style.position="relative";box.style.overflow="hidden";
+    var all=[fr].concat(fr.dataset.same.split(",").map(function(src){var g=document.createElement("iframe");g.setAttribute("aria-hidden","true");g.tabIndex=-1;
+      g.style.cssText="position:absolute;left:0;top:0;height:10px;visibility:hidden;border:0";g.src=src;box.appendChild(g);return g}));
+    setInterval(function(){
+      if(fr.clientWidth!==wide){wide=fr.clientWidth;max=0}
+      all.forEach(function(f){var d=f.contentDocument,r=d&&d.querySelector(".sx-app");if(!r)return;
+        if(!d.getElementById("embed-css")){var c=d.createElement("style");c.id="embed-css";c.textContent="h1{display:none!important}";d.head.appendChild(c)}
+        max=Math.max(max,Math.ceil(r.getBoundingClientRect().height)+2)});
+      if(max)fr.style.height=max+"px";
+    },150);
+  });
 })();
